@@ -1,0 +1,41 @@
+# Hallazgos y lecciones aprendidas (Findings)
+
+## 1. Defectos encontrados (esperado frente a observado)
+
+| ID | Esperado | Observado | Cómo se detectó | Resolución |
+|---|---|---|---|---|
+| D-01 | Que no existiera un verificador de quórum y mayorías | Al menos siete productos cubren quórum, votación y acta; uno usa IA para actas | Búsqueda ampliada y lectura de páginas oficiales | Se redefinió el alcance hacia la auditoría de validez contra ley y reglamento propio |
+| D-02 | Todo NFR con umbral numérico en su escenario | El escenario de NFR-08 no lo declaraba | `audit_rtm.py --check` | Se corrigió el escenario |
+| D-03 | RTM sincronizada con los escenarios | 19 requisitos desactualizados en la RTM inicial | `audit_rtm.py --check` | `--regen` |
+| D-04 | Acceso al texto oficial de la ley | La página de la Secretaría del Senado agotó el tiempo de espera | Error de la consulta | Se usó un espejo no oficial y se declaró el riesgo |
+
+## 2. Ambigüedades en prompts y especificaciones
+
+| ID | Ambigüedad | Impacto | Estado |
+|---|---|---|---|
+| P-01 | "La mejor opción fácil y chévere" es un criterio subjetivo | El asistente propuso una idea con competidores | Resuelto al contrastar con la rúbrica y consultar al docente |
+| P-02 | "No hay problema si ya existe algo" contradice la rúbrica ("inexistencia de solución equivalente") | Riesgo de rechazo | Se resolvió consultando al docente |
+| A-01 | ¿La reunión mixta cuenta como no presencial para el art. 46? | Veredicto de decisiones de mayoría calificada | Abierta |
+| A-02 | Días hábiles: sábados y festivos | Fecha de segunda convocatoria y plazo del acta | Abierta (supuesto: lunes a viernes) |
+| A-03 | Base del umbral cuando el reglamento exige un porcentaje (totales o representados) | Motor de mayorías | Abierta |
+| A-04 | Plazo de dos meses para impugnar | Cálculo del riesgo | Pendiente de verificar con fuente primaria |
+| A-05 | Regla "una unidad, un voto" (C-522 de 2002) | Votación en vivienda | Fuera del alcance de v0.1.0 |
+
+## 3. Componentes difíciles de definir
+
+| Componente | Por qué es difícil | Decisión |
+|---|---|---|
+| Extracción de reglas del reglamento | La redacción varía mucho entre copropiedades y puede ser ambigua | RAG con cita y **confirmación humana obligatoria**; las reglas ambiguas no se aplican |
+| Cómputo de días hábiles | Depende del calendario de festivos y de si el sábado cuenta | Calendario configurable; supuesto documentado (A-02) |
+| Límite entre veredicto y asesoría legal | Una decisión "impugnable" es una apreciación jurídica | El sistema da un **apoyo con fundamento**, nunca reemplaza al abogado |
+| Frontera determinista / generativo | Un LLM podría errar la aritmética de coeficientes | El motor determinista decide; el LLM solo extrae, explica y consulta |
+
+## 4. Lecciones aprendidas
+
+Lo primero que aprendimos es que una búsqueda no demuestra que algo no exista. Nuestra primera impresión fue que nadie cubría las asambleas de copropiedad, y al leer las páginas de cada producto resultó que sí había mucho. Por eso hay que revisar producto por producto y decir con claridad qué límites tiene la evidencia.
+
+También vimos lo útil que es auditar las especificaciones con un script. Con la lectura humana se nos habían pasado dos cosas: un requisito no funcional sin umbral numérico y una matriz de trazabilidad desactualizada.
+
+Otra enseñanza fue leer la ley en su texto y no en resúmenes. Varios requisitos (la antelación de 15 días, la lista de morosos y la segunda convocatoria) solo aparecieron al revisar el articulado.
+
+Por último, decidimos poner a una persona en el circuito desde la especificación. Lo que sale del reglamento no se aplica hasta que alguien lo confirma, y nos pareció mejor diseñarlo así desde el principio que corregirlo después.
