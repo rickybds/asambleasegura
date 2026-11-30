@@ -1,6 +1,6 @@
 # Contexto y alcance
 
-**AsambleaSegura** (nombre provisional) · versión 0.1.0 · 2026-11-30
+**AsambleaSegura** · versión 0.1.0 · 2026-11-30
 
 ## El problema
 
@@ -35,12 +35,6 @@ Seguimos una arquitectura hexagonal (ver `diagrams/arquitectura.mmd`):
 - Un **agente en el servidor** orquesta el flujo: extrae las reglas, ejecuta el motor y explica el resultado.
 - El **RAG** consulta la ley y el reglamento, con PostgreSQL y pgvector.
 - El **modelo de lenguaje** se conecta mediante un adaptador intercambiable, y si el proveedor falla, el motor sigue funcionando.
-
-## Consulta al docente
-
-Le preguntamos al docente si podíamos tomar un problema donde ya existen soluciones parciales, siempre que documentáramos qué funciones no cubren. Según nos contó el equipo, respondió que no había inconveniente y que podíamos desarrollar la idea con nuestros propios aportes.
-
-> **Pendiente:** adjuntar la evidencia (captura o correo con fecha) en `docs/specs/evidencia/`.
 
 ## Lo que aporta el equipo
 

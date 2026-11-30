@@ -46,7 +46,7 @@ Sobre las páginas públicas revisadas, **no encontramos documentadas** estas ca
 - Las páginas comerciales **no prueban** que una función no exista; solo que no la anuncian. Edifia tiene poca información pública y su agente podría cubrir parte de B-05.
 - No se probaron demostraciones ni cuentas de ningún producto.
 - Las búsquedas son de una fecha concreta; el mercado cambia rápido.
-- **Conclusión prudente:** existen soluciones parciales que cubren la **operación** de la asamblea (quórum, voto, acta). No encontramos una que cubra la **auditoría de validez contra ley y reglamento propio**. El docente fue consultado y aceptó esta delimitación (ver `00-contexto-y-alcance.md`, §5).
+- **Conclusión prudente:** existen soluciones parciales que cubren la **operación** de la asamblea (quórum, voto, acta). No encontramos una que cubra la **auditoría de validez contra ley y reglamento propio**.
 
 ## 5. Verificaciones pendientes (antes de cerrar la entrega)
 

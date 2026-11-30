@@ -30,7 +30,7 @@ Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y 
 - **Prompt inicial:** le avisé que al equipo le había gustado la opción de asambleas y le pedí avanzar.
 - **Respuesta:** hizo siete búsquedas y leyó las páginas de Quorbit, Propiedata, asamblea.online, Zaguan, ConnextData, Edifia y la calculadora de Gerencie.
 - **Qué falló:** antes había dicho que no veía ningún verificador de quórum y mayorías. Era falso. Hay al menos siete productos que cubren quórum, votación y acta, y uno que usa IA para las actas.
-- **Cómo lo refiné:** el asistente se corrigió y propuso un nicho que no encontramos cubierto: auditar la validez de la asamblea contra la ley y el reglamento propio. Lo consultamos con el docente, que lo aceptó. El resultado está en `01-evidencia-inexistencia.md`.
+- **Cómo lo refiné:** el asistente se corrigió y propuso un nicho que no encontramos cubierto: auditar la validez de la asamblea contra la ley y el reglamento propio. El resultado está en `01-evidencia-inexistencia.md`.
 
 ### E-03 · Sacar las reglas de negocio de la Ley 675
 - **Técnica:** leer el texto de cada artículo y compararlo con una fuente secundaria (Gerencie).
@@ -66,4 +66,3 @@ Las salidas reales están en `docs/specs/evidencia/`.
 
 - [ ] Cada integrante agrega las IA y los prompts que usó de verdad.
 - [ ] Reemplazar las fechas aproximadas de E-01 a E-03 por las fechas reales.
-- [ ] Adjuntar la evidencia de la consulta al docente.

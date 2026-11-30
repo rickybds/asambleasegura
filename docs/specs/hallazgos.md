@@ -13,8 +13,8 @@
 
 | ID | Ambigüedad | Impacto | Estado |
 |---|---|---|---|
-| P-01 | "La mejor opción fácil y chévere" es un criterio subjetivo | El asistente propuso una idea con competidores | Resuelto al contrastar con la rúbrica y consultar al docente |
-| P-02 | "No hay problema si ya existe algo" contradice la rúbrica ("inexistencia de solución equivalente") | Riesgo de rechazo | Se resolvió consultando al docente |
+| P-01 | "La mejor opción fácil y chévere" es un criterio subjetivo | El asistente propuso una idea con competidores | Resuelto al contrastar con la rúbrica |
+| P-02 | "No hay problema si ya existe algo" contradice la rúbrica ("inexistencia de solución equivalente") | Riesgo de rechazo | Se resolvió acotando el alcance al nicho que no encontramos cubierto |
 | A-01 | ¿La reunión mixta cuenta como no presencial para el art. 46? | Veredicto de decisiones de mayoría calificada | Abierta |
 | A-02 | Días hábiles: sábados y festivos | Fecha de segunda convocatoria y plazo del acta | Abierta (supuesto: lunes a viernes) |
 | A-03 | Base del umbral cuando el reglamento exige un porcentaje (totales o representados) | Motor de mayorías | Abierta |
