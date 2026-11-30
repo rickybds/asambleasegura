@@ -1,0 +1,37 @@
+$ python3 skills/rtm-auditoria/audit_rtm.py --check   (RTM sin regenerar)
+Requisitos: 19 | Escenarios: 35 | Cobertura: 19/19
+  ERROR: NFR sin umbral numérico: 'Ningún dato personal llega al modelo de lenguaje'
+  ERROR: RTM desactualizada para RF-01: ejecutar --regen
+  ERROR: RTM desactualizada para RF-02: ejecutar --regen
+  ERROR: RTM desactualizada para RF-03: ejecutar --regen
+  ERROR: RTM desactualizada para RF-04: ejecutar --regen
+  ERROR: RTM desactualizada para RF-05: ejecutar --regen
+  ERROR: RTM desactualizada para RF-06: ejecutar --regen
+  ERROR: RTM desactualizada para RF-07: ejecutar --regen
+  ERROR: RTM desactualizada para RF-08: ejecutar --regen
+  ERROR: RTM desactualizada para RF-09: ejecutar --regen
+  ERROR: RTM desactualizada para RF-10: ejecutar --regen
+  ERROR: RTM desactualizada para RF-11: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-01: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-02: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-03: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-04: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-05: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-06: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-07: ejecutar --regen
+  ERROR: RTM desactualizada para NFR-08: ejecutar --regen
+RESULTADO: 20 inconsistencia(s)
+código de salida: 1
+
+$ python3 skills/rtm-auditoria/audit_rtm.py --regen
+rtm.csv regenerada: 19 requisitos, 35 escenarios.
+
+$ python3 skills/rtm-auditoria/audit_rtm.py --check
+Requisitos: 19 | Escenarios: 35 | Cobertura: 19/19
+  ERROR: NFR sin umbral numérico: 'Ningún dato personal llega al modelo de lenguaje'
+RESULTADO: 1 inconsistencia(s)
+código de salida: 1
+$ python3 skills/rtm-auditoria/audit_rtm.py --check   (tras corregir NFR-08)
+Requisitos: 19 | Escenarios: 35 | Cobertura: 19/19
+RESULTADO: OK, sin inconsistencias
+código de salida: 0

@@ -1,0 +1,21 @@
+$ python3 skills/ddd-impacto-bdd/impact_scan.py "segunda convocatoria"
+
+=== Término: 'segunda convocatoria' ===
+- Dominio/glosario (02-dominio-ddd.md): 1 coincidencia(s)
+    L34: | Segunda convocatoria | Nueva reunión el tercer día hábil siguiente, 8:00 p. m., que sesiona con cualquier po
+- Requisitos (requisitos.md): 2 coincidencia(s)
+    L11: | RF-03 | El sistema deberá validar la convocatoria: antelación mínima de 15 días calendario para la ordinaria
+    L12: | RF-04 | El sistema deberá verificar el quórum por coeficientes (más de la mitad en primera convocatoria; cua
+- RTM (rtm.csv): 2 coincidencia(s)
+    L4: RF-03,RF,"El sistema deberá validar la convocatoria: antelación mínima de 15 días calendario para la ordinaria
+    L5: RF-04,RF,El sistema deberá verificar el quórum por coeficientes (más de la mitad en primera convocatoria; cual
+- Escenarios Gherkin: 3
+    [convocatoria.feature] Convocatoria sin constancia de la segunda convocatoria  tags=['RF-03']
+    [quorum_mayorias.feature] Quórum insuficiente en primera convocatoria  tags=['RF-04']
+    [quorum_mayorias.feature] Segunda convocatoria sesiona con cualquier porcentaje de coeficientes  tags=['RF-04']
+
+=== Resumen de impacto ===
+Requisitos a revisar: RF-03, RF-04
+Escenarios a revisar: 3
+Siguiente paso: proponer el diff mínimo, actualizar la RTM con 'skills/rtm-auditoria/audit_rtm.py --regen' y auditar con '--check'.
+

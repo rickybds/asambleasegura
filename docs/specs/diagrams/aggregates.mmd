@@ -1,0 +1,17 @@
+classDiagram
+    class Copropiedad { +id +nombre }
+    class UnidadPrivada { +id +coeficiente +enMora }
+    class Asamblea { +tipo +modalidad +fecha }
+    class Convocatoria { +fechaEnvio +ordenDelDia }
+    class Votacion { +decision +coeficientesAFavor }
+    class Acta { +fechaPublicacion +firmas }
+    class ReglamentoVersionado { +version }
+    class ReglaPropia { +umbral +cita +confirmada }
+    class AuditoriaDeValidez { +fecha +versionNorma +riesgo }
+    class Hallazgo { +veredicto +cita }
+    Copropiedad "1" o-- "*" UnidadPrivada
+    Asamblea "1" o-- "1" Convocatoria
+    Asamblea "1" o-- "*" Votacion
+    Asamblea "1" o-- "0..1" Acta
+    ReglamentoVersionado "1" o-- "*" ReglaPropia
+    AuditoriaDeValidez "1" o-- "*" Hallazgo

@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph PRIM["Adaptadores primarios"]
+        API["API REST"]
+        MCP["Servidor MCP<br/>(herramientas de auditoría)"]
+    end
+    subgraph APP["Aplicación"]
+        AG["Agente del servidor<br/>extraer reglas, auditar, explicar"]
+    end
+    subgraph DOM["Dominio (determinista)"]
+        MOT["Motor de reglas<br/>quórum, mayorías, convocatoria, acta"]
+    end
+    subgraph SEC["Adaptadores secundarios"]
+        DB[("PostgreSQL + pgvector")]
+        LLM["Proveedor de LLM<br/>(intercambiable)"]
+    end
+    API --> AG
+    MCP --> AG
+    AG --> MOT
+    AG --> LLM
+    AG --> DB
+    MOT --> DB

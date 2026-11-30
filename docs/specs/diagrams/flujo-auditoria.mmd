@@ -1,0 +1,11 @@
+flowchart TD
+    A["Cargar copropiedad y reglamento"] --> B["Extraer reglas propias con cita (RAG)"]
+    B --> C{"Confirmación humana"}
+    C -->|"confirmada"| D["Reglas aplicables"]
+    C -->|"rechazada o ambigua"| B
+    D --> E["Auditar convocatoria"]
+    E --> F["Verificar quórum"]
+    F --> G["Verificar mayorías por decisión"]
+    G --> H["Verificar acta y forma de la reunión"]
+    H --> I["Emitir informe: veredicto por decisión y riesgo de impugnación"]
+    I --> J["Registrar versiones de norma, reglamento y reglas"]
