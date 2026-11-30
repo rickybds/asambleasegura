@@ -2,7 +2,7 @@
 
 Pre-auditoría de validez y riesgo de impugnación de asambleas de copropiedad en Colombia (Ley 675 de 2001 y reglamento propio). Entrega 1, versión 0.1.0.
 
-**Grupo:** [Grupo XX] · **Integrantes:** [nombres completos y correos institucionales]
+**Grupo 5**
 
 ## Estructura
 
@@ -32,4 +32,4 @@ python3 skills/ddd-impacto-bdd/impact_scan.py "segunda convocatoria"
 
 ## Estado
 - [x] Evidencia de inexistencia · [x] DDD · [x] Requisitos y NFRs · [x] Gherkin (35 escenarios) · [x] RTM · [x] 2 skills validadas · [x] Bitácora y hallazgos
-- [ ] Datos del equipo · [ ] Verificación de la ley contra el texto oficial · [ ] PDF `grupo-X-e1.pdf` · [ ] Tag `v0.1.0`
+- [ ] Verificación de la ley contra el texto oficial · [ ] PDF `grupo-X-e1.pdf` · [ ] Tag `v0.1.0`
