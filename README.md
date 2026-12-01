@@ -2,7 +2,18 @@
 
 Pre-auditoría de validez y riesgo de impugnación de asambleas de copropiedad en Colombia (Ley 675 de 2001 y reglamento propio). Entrega 1, versión 0.1.0.
 
-**Grupo 5**
+## Grupo 05
+**Integrantes:**
+
+```
+* Sebastián Morales Devia (sebastian.morales@segurosbolivar.com)
+* Laura Nataly Cetina Siqueira (lcetina@unal.edu.co)
+* Ricardo Santamaria (ricardosantamaria@outlook.com)
+* Juan David Gonzalez Munoz (judgonzalezmu@unal.edu.co)
+```
+
+
+
 
 ## Estructura
 
