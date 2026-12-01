@@ -38,7 +38,30 @@ Seguimos una arquitectura hexagonal (ver `diagrams/arquitectura.mmd`):
 
 ## Lo que aporta el equipo
 
-> **Pendiente:** diferenciales, público objetivo y funcionalidades adicionales que definamos entre los tres.
+### Diferenciales
+
+Las herramientas que revisamos (`01-evidencia-inexistencia.md`) resuelven la **operación** de la asamblea: convocar, votar, calcular quórum y generar el acta. AsambleaSegura no compite ahí; se ubica en lo que ninguna documenta: la **auditoría de validez** de las decisiones contra la ley y el reglamento propio. Nuestros diferenciales son:
+
+- **Veredicto con fundamento, no solo cálculo.** Donde la calculadora de Gerencie o asamblea.online entregan un número de quórum, nosotros emitimos un veredicto por decisión (válida, impugnable o nula) y cada hallazgo cita el artículo que lo respalda (brechas B-03 y B-04).
+- **Lee el reglamento propio de cada copropiedad.** Ningún competidor revisado extrae las reglas del reglamento interno; a lo sumo lo guardan como documento adjunto. Nosotros las extraemos con su cita y no las aplicamos hasta que una persona las confirma (B-01, RF-02).
+- **Frontera determinista / generativa explícita.** Las reglas numéricas de la Ley 675 (mitad más uno, 70 %, 15 días) las decide un motor determinista, nunca el LLM. La IA generativa solo actúa donde el texto es libre: leer el reglamento, explicar y consultar. Esto evita que un modelo se equivoque en la aritmética de coeficientes, que es justo lo que determina la nulidad.
+- **Trazabilidad normativa.** Cada informe registra la versión de la ley, del reglamento y de las reglas usadas (RF-10), de modo que un veredicto es reproducible y defendible ante una impugnación.
+
+### Público objetivo
+
+- **Administradores de propiedad horizontal**, que son los representantes legales y quienes responden si una decisión se cae por falta de quórum o mayoría.
+- **Consejos de administración y revisores fiscales**, que vigilan la gestión y pueden impugnar (art. 49).
+- **Copropietarios** que quieran verificar si una decisión que los afecta se adoptó conforme a la ley y al reglamento.
+
+El foco inicial son copropiedades residenciales en Colombia de hasta ~1.000 unidades (la condición de carga de referencia de los NFRs).
+
+### Funcionalidades adicionales previstas
+
+Fuera del alcance de la v0.1.0 (especificación), pero contempladas en el diseño para las siguientes entregas:
+
+- Asistente de consulta en lenguaje natural sobre ley y reglamento, con citas y abstención cuando no hay fundamento (RF-09).
+- Exposición de las mismas capacidades vía **API REST** y **servidor MCP**, para integrarlas con el software de administración que ya use la copropiedad.
+- Soporte a la sentencia C-522 de 2002 ("una unidad, un voto" en ciertas decisiones de vivienda), hoy marcado como A-05 fuera de alcance.
 
 ## Dudas que quedan abiertas
 
