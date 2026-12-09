@@ -252,3 +252,7 @@ tests/test_api_contratos.py::test_conflicto_se_traduce_a_409 PASSED      [ 98%]
 tests/test_api_contratos.py::test_informe_exige_cita_en_cada_hallazgo PASSED [100%]
 
 ======================== 79 passed, 4 skipped in 15.91s ========================
+
+# ===== Re-ejecución 2026-12-09T03:15:11Z tras R-18 =====
+.............                                                            [100%]
+80 passed, 5 skipped in 15.89s

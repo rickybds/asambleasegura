@@ -81,6 +81,8 @@ Para que el Rol D los conecte con pytest-bdd. Hoy se verifican con pruebas unita
 - **Rol B:** migraciones comunes (el SQL de `adapters/rag/sql/` es de referencia), identidad del revisor desde la sesión autenticada y permisos por copropiedad en la API real, pool de conexiones.
 - **Rol D:** `docker-compose`, `.env.example`, `pyproject.toml` común, CI con `ruff`/`mypy`, k6 para NFR-03 y pytest-bdd sobre los escenarios de la tabla 3.1.
 
+**Fuera del alcance del prototipo académico (limitaciones declaradas):** la API oficial del Rol B aún no está conectada a estos casos de uso (sus dependencias lanzan `NotImplementedError`; el cableado es del Rol D); la dimensión del vector no está unificada (1536 en la migración común, 256 aquí, 768 en el informe; A-12); la primera llamada colgada degrada a los 7 s y no a los 2 s de NFR-06 (A-06); `ruff` y `mypy --strict` no se han aplicado al código del Rol C; la verificación de que cada afirmación conserve el sentido de su cita es solo léxica.
+
 ## 4. Decisiones provisionales (reversibles)
 
 | ID | Decisión | Por qué | Revisar con |

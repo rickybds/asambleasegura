@@ -24,3 +24,12 @@ tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_conf
 tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones PASSED [100%]
 
 ======================= 3 passed, 80 deselected in 0.50s =======================
+
+# ===== Re-ejecución 2026-12-09T03:15:11Z tras R-18 (PostgreSQL 16 + pgvector real) =====
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 25%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones PASSED [ 75%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_dos_cargas_simultaneas_de_la_misma_version_no_se_mezclan PASSED [100%]
+
+======================= 4 passed, 81 deselected in 0.57s =======================
