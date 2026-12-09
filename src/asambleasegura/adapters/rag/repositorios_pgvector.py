@@ -46,10 +46,19 @@ class PostgresConocimiento:
                    (id, version, tipo, titulo, huella_sha256, fuente, fecha_consulta, copropiedad_id, texto)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
                    ON CONFLICT (id, version) DO NOTHING""",
-                (d.id, d.version, d.tipo.value, d.titulo, d.huella, d.fuente, d.fecha_consulta,
+                (d.clave, d.version, d.tipo.value, d.titulo, d.huella, d.fuente, d.fecha_consulta,
                  d.copropiedad_id, d.texto),
             )
         self._c.commit()
+
+    def huella_registrada(self, documento_id: str, version: str) -> str | None:
+        with self._c.cursor() as cur:
+            cur.execute(
+                "SELECT huella_sha256 FROM conocimiento.documento_normativo WHERE id = %s AND version = %s",
+                (documento_id, version),
+            )
+            f = cur.fetchone()
+        return f[0] if f else None
 
     def guardar_fragmentos(self, fragmentos, vectores) -> None:
         with self._c.cursor() as cur:
@@ -59,7 +68,7 @@ class PostgresConocimiento:
                        (id, documento_id, version_documento, documento_titulo, tipo, huella_documento,
                         articulo, copropiedad_id, texto, embedding)
                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::vector)
-                       ON CONFLICT (id) DO UPDATE SET texto = EXCLUDED.texto, embedding = EXCLUDED.embedding""",
+                       ON CONFLICT (id) DO NOTHING""",
                     (f.id, f.documento_id, f.version_documento, f.documento_titulo, f.tipo.value,
                      f.huella_documento, f.articulo, f.copropiedad_id, f.texto, _vec(v)),
                 )
@@ -115,7 +124,8 @@ class PostgresReglas:
                    ON CONFLICT (id) DO UPDATE SET
                      estado = EXCLUDED.estado, umbral_porcentaje = EXCLUDED.umbral_porcentaje,
                      observaciones = EXCLUDED.observaciones, revisor = EXCLUDED.revisor,
-                     revisado_en = EXCLUDED.revisado_en, comentario_revision = EXCLUDED.comentario_revision""",
+                     revisado_en = EXCLUDED.revisado_en, comentario_revision = EXCLUDED.comentario_revision
+                   WHERE conocimiento.regla_propia.estado NOT IN ('confirmada', 'rechazada')""",
                 (r.id, r.copropiedad_id, r.documento_id, r.version_reglamento, r.tipo.value, r.asunto,
                  r.descripcion, r.umbral_porcentaje, r.estado.value, r.origen,
                  json.dumps(list(r.observaciones), ensure_ascii=False),

@@ -37,6 +37,12 @@ class ReglaAplicable:
             raise ReglaNoConfirmada(
                 f"La regla {regla.id} está '{regla.estado.value}' y no puede usarse en una auditoría."
             )
+        if regla.supera_tope_legal:
+            # Defensa en profundidad: aunque llegue confirmada (p. ej., desde datos antiguos),
+            # una mayoría incompatible con el art. 45 no se entrega al motor.
+            raise ReglaNoConfirmada(
+                f"La regla {regla.id} exige {regla.umbral_porcentaje:g} %, más que el tope del art. 45 de la Ley 675."
+            )
         return ReglaAplicable(
             regla_id=regla.id,
             tipo=regla.tipo.value,
@@ -56,6 +62,7 @@ class ConjuntoReglasAplicables:
     copropiedad_id: str
     version_reglamento: str
     reglas: tuple[ReglaAplicable, ...]
+    excluidas: tuple[str, ...] = ()  # confirmadas pero incompatibles con la ley (art. 45)
 
     @property
     def version_conjunto(self) -> str:
@@ -72,8 +79,10 @@ class ConsultarReglasAplicables:
         confirmadas = self._reglas.listar(
             copropiedad_id, version_reglamento, estado=EstadoRegla.CONFIRMADA
         )
+        validas = [r for r in confirmadas if not r.supera_tope_legal]
         return ConjuntoReglasAplicables(
             copropiedad_id=copropiedad_id,
             version_reglamento=version_reglamento,
-            reglas=tuple(ReglaAplicable.desde(r) for r in sorted(confirmadas, key=lambda r: r.id)),
+            reglas=tuple(ReglaAplicable.desde(r) for r in sorted(validas, key=lambda r: r.id)),
+            excluidas=tuple(sorted(r.id for r in confirmadas if r.supera_tope_legal)),
         )

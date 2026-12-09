@@ -79,3 +79,30 @@ def test_la_base_impide_confirmar_sin_revisor(conexion):
                tipo, asunto, descripcion, estado, origen, cita)
                VALUES ('x','c','d','v','otra','a','d','confirmada','test','{"texto":"abc"}')""")
     conexion.rollback()
+
+
+def test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones(
+    conexion, reglamento, embeddings, guardia, reloj
+):
+    """Regresión de la revisión del PR #1, contra la base real."""
+    from dataclasses import replace
+
+    from asambleasegura.adapters.rag.repositorios_pgvector import PostgresConocimiento, PostgresReglas
+    from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
+
+    repo, reglas = PostgresConocimiento(conexion), PostgresReglas(conexion)
+    indexar = IndexarDocumentoNormativo(repo, embeddings, guardia)
+    indexar.ejecutar(reglamento)
+    extraer = ExtraerReglasDelReglamento(LLMHeuristicoLocal(), reglas, guardia)
+    regla_60 = next(r for r in extraer.ejecutar(reglamento).reglas if r.umbral_porcentaje == 60.0)
+    RevisarReglaPropia(reglas, reloj).confirmar(regla_60.id, revisor="revisor-1")
+
+    extraer.ejecutar(reglamento)
+    # Aunque la aplicación lo intentara, la base no deja volver una regla confirmada a pendiente.
+    reglas.guardar(replace(regla_60, estado=EstadoRegla.PENDIENTE, revision=None))
+
+    assert reglas.obtener(regla_60.id).estado is EstadoRegla.CONFIRMADA
+    conjunto = ConsultarReglasAplicables(reglas).ejecutar(COPROPIEDAD, "2025-01")
+    assert [r.regla_id for r in conjunto.reglas] == [regla_60.id]
+    with pytest.raises(VersionDocumentoModificada):
+        indexar.ejecutar(replace(reglamento, texto=reglamento.texto.replace("sesenta", "cincuenta")))

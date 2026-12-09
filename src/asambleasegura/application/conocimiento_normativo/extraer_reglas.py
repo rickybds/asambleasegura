@@ -99,9 +99,18 @@ class ExtraerReglasDelReglamento:
                 continue
             for candidata in candidatas:
                 regla = self._a_regla(reglamento, fragmento, candidata, resultado)
-                if regla is not None:
-                    self._reglas.guardar(regla)
-                    resultado.reglas.append(regla)
+                if regla is None:
+                    continue
+                previa = self._reglas.obtener(regla.id)
+                if previa is not None and previa.estado in (EstadoRegla.CONFIRMADA, EstadoRegla.RECHAZADA):
+                    # Repetir la extracción no deshace una revisión humana: el estado terminal se conserva.
+                    resultado.reglas.append(previa)
+                    resultado.advertencias.append(
+                        f"art. {fragmento.articulo}: la regla ya fue {previa.estado.value}; se conserva la revisión."
+                    )
+                    continue
+                self._reglas.guardar(regla)
+                resultado.reglas.append(regla)
         log.info(
             "extraccion_reglas copropiedad=%s version=%s reglas=%d descartadas=%d sin_procesar=%d degradada=%s",
             reglamento.copropiedad_id, reglamento.version, len(resultado.reglas),
@@ -194,7 +203,7 @@ class ExtraerReglasDelReglamento:
             regla = ReglaPropia(
                 id=regla_id,
                 copropiedad_id=reglamento.copropiedad_id or "",
-                documento_id=reglamento.id,
+                documento_id=reglamento.clave,
                 version_reglamento=reglamento.version,
                 tipo=tipo,
                 descripcion=str(candidata.get("descripcion", "")).strip()[:500],

@@ -109,22 +109,31 @@ class LLMHeuristicoLocal:
         return json.dumps({"reglas": reglas}, ensure_ascii=False)
 
     def _responder(self, mensaje: str) -> str:
-        fuentes = re.findall(r'fuente_id="([^"]+)"[^>]*>\n(.*?)\n</', mensaje, re.S)
+        fuentes = re.findall(r'fuente_id="([^"]+)" referencia="([^"]+)">\n(.*?)\n</', mensaje, re.S)
         pregunta = mensaje.rsplit("PREGUNTA:", 1)[-1]
-        palabras = {p for p in re.findall(r"\w{5,}", pregunta.lower())}
-        mejor = None
-        for fid, texto in fuentes:
+        raices = {p[:6] for p in re.findall(r"\w{5,}", pregunta.lower())}
+        # La mejor oración de la ley y la mejor del reglamento, por separado.
+        mejores: dict[str, tuple[float, str, str]] = {}
+        for fid, referencia, texto in fuentes:
+            grupo = "ley" if referencia.startswith("Ley") else "reglamento"
             for o in re.split(r"(?<=[.;])\s+", texto):
                 if "[contenido omitido" in o or len(o) < 30:
                     continue
-                puntaje = len(palabras & set(re.findall(r"\w{5,}", o.lower())))
-                if mejor is None or puntaje > mejor[0]:
-                    mejor = (puntaje, fid, o.strip())
-        if not mejor or mejor[0] == 0:
+                terminos = re.findall(r"\w{5,}", o.lower())
+                coincidencias = len(raices & {t[:6] for t in terminos})
+                # Densidad: entre oraciones con las mismas coincidencias gana la más específica.
+                puntaje = coincidencias / (len(terminos) ** 0.5) if coincidencias else 0
+                if puntaje and (grupo not in mejores or puntaje > mejores[grupo][0]):
+                    mejores[grupo] = (puntaje, fid, o.strip())
+        if not mejores:
             return json.dumps({"abstencion": True, "respuesta": "", "citas": []})
-        _, fid, oracion = mejor
+        partes, citas = [], []
+        for grupo, etiqueta in (("ley", "Según la ley"), ("reglamento", "Según el reglamento de la copropiedad")):
+            if grupo in mejores:
+                _, fid, oracion = mejores[grupo]
+                partes.append(f"{etiqueta}: {oracion}")
+                citas.append({"fuente_id": fid, "texto_citado": oracion})
         return json.dumps(
-            {"abstencion": False, "respuesta": f"Según la fuente: {oracion}",
-             "citas": [{"fuente_id": fid, "texto_citado": oracion}]},
+            {"abstencion": False, "respuesta": " ".join(partes), "citas": citas},
             ensure_ascii=False,
         )

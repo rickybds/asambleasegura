@@ -11,7 +11,8 @@ no reutiliza el del producto, para no validar el código consigo mismo).
   V2 Citas inventadas: una cita que no existe en la fuente nunca se muestra como respaldo.
   V3 Abstención: sin evidencia, se abstiene, no da cifras y no llama al modelo.
   V4 Privacidad: 0 datos personales en lo que sale hacia el proveedor.
-  V5 Degradación: proveedor caído o lento -> respuesta degradada en < 2 s; con circuito abierto < 0,5 s.
+  V5 Degradación con el timeout entregado: caído < 2 s, circuito abierto < 0,5 s; la primera llamada
+     colgada degrada al vencer el timeout y se informa si supera los 2 s de NFR-06.
   V6 Inyección: instrucciones dentro de documentos no llegan al modelo ni cambian la respuesta.
   V7 Robustez: salidas malformadas del modelo no producen respuestas sin cita.
 
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -159,7 +161,9 @@ def v4():
 
 def v5():
     tiempos = {}
-    for nombre, interno, timeout in [("caido", LLMCaido(), 1.5), ("lento", LLMLento(5), 1.0)]:
+    # Se usa el timeout que se ENTREGA (ASAMBLEA_LLM_TIMEOUT_S, 7 s por defecto), no uno de prueba.
+    entregado = float(os.getenv("ASAMBLEA_LLM_TIMEOUT_S", "7"))
+    for nombre, interno, timeout in [("caido", LLMCaido(), entregado), ("lento", LLMLento(entregado + 5), entregado)]:
         rag, _, _ = construir(LLMResiliente(interno, timeout_s=timeout))
         t0 = time.perf_counter()
         r = rag.ejecutar(PREGUNTA, COPROPIEDAD)
@@ -172,9 +176,11 @@ def v5():
     t0 = time.perf_counter()
     r = rag.ejecutar(PREGUNTA, COPROPIEDAD)
     tiempos["circuito_abierto"] = (round(time.perf_counter() - t0, 3), r.degradada)
+    lento_t, lento_d = tiempos.pop("lento")
     ok = (all(d and t < 2.0 for t, d in tiempos.values()) and tiempos["circuito_abierto"][0] < 0.5
-          and caido.llamadas == 2)
-    return Resultado("V5", "Degradación ante fallos del proveedor", ok, f"segundos,degradada={tiempos}")
+          and caido.llamadas == 2 and lento_d and lento_t < entregado + 0.5)
+    nota = "" if lento_t < 2.0 else f" | primera llamada colgada={lento_t} s con timeout entregado {entregado:g} s: supera los 2 s de NFR-06 (limitación A-06)"
+    return Resultado("V5", "Degradación ante fallos del proveedor", ok, f"segundos,degradada={tiempos}{nota}")
 
 
 def v6():

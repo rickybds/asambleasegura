@@ -69,11 +69,17 @@ Para que el Rol D los conecte con pytest-bdd. Hoy se verifican con pruebas unita
 | RF-02 "Extracción de una regla propia del reglamento con su cita" (art. 32, 60 %, "pendiente de confirmación") | `test_extrae_regla_con_cita_y_queda_pendiente` | |
 | RF-02 "Regla ambigua del reglamento no se aplica sin confirmación humana" (art. 40) | `test_regla_ambigua_no_se_aplica_sin_confirmacion`, `test_regla_no_confirmada_no_puede_entregarse_al_motor` | |
 | RF-02/RF-07 "Elección de un candidato que el reglamento inhabilita por mora" | `test_confirmacion_humana_habilita_la_regla_para_el_motor` (solo la entrega de la regla confirmada) | El veredicto "impugnable" y la cita del art. 49 los produce el motor (Rol A) |
-| RF-09 "Consulta con fundamento normativo responde con citas" (15 días, art. 39) | `test_recupera_el_articulo_39_para_la_pregunta_de_antelacion`, `test_respuesta_fundamentada_con_cita_verificable` | Con LLM guionado; ver P-10 |
+| RF-09 "Consulta con fundamento normativo responde con citas" (15 días, art. 39) | `test_recupera_el_articulo_39_para_la_pregunta_de_antelacion`, `test_respuesta_fundamentada_con_cita_verificable`, `test_demo_heuristica_responde_15_dias_con_el_art_39_y_aparte_el_reglamento` | La demo cita la ley (15 días) y aparte el reglamento (20 días) |
 | RF-09 "Consulta sin fundamento no inventa una respuesta" (mora) | `test_abstencion_sin_evidencia_no_llama_al_modelo` | |
 | NFR-06 "Falla del proveedor de modelo de lenguaje" (degradado ≤ 2 s) | `test_fallo_del_proveedor_degrada_en_menos_de_2_segundos`, `test_timeout_del_proveedor_degrada_dentro_del_presupuesto`, `test_circuito_abierto_degrada_de_inmediato_sin_llamar_al_proveedor` | Ver P-02 |
 | NFR-08 "Ningún dato personal llega al modelo de lenguaje" | `test_ningun_dato_personal_llega_al_proveedor`, `test_guardia_bloquea_cualquier_mensaje_con_datos_personales` | Ver P-09 |
 | NFR-03 "Latencia de la consulta con RAG y modelo de lenguaje" | Ninguna | Se mide con k6 (Rol D) contra un proveedor real |
+
+## 3.2 Dependencias con otros roles (de la revisión del PR #1)
+
+- **Rol A:** excepción de extinción y base de cálculo del art. 45 (A-10); ADR-1 final, incluida la dimensión de los embeddings (A-12); orquestación transaccional por caso de uso.
+- **Rol B:** migraciones comunes (el SQL de `adapters/rag/sql/` es de referencia), identidad del revisor desde la sesión autenticada y permisos por copropiedad en la API real, pool de conexiones.
+- **Rol D:** `docker-compose`, `.env.example`, `pyproject.toml` común, CI con `ruff`/`mypy`, k6 para NFR-03 y pytest-bdd sobre los escenarios de la tabla 3.1.
 
 ## 4. Decisiones provisionales (reversibles)
 
@@ -91,8 +97,8 @@ Para que el Rol D los conecte con pytest-bdd. Hoy se verifican con pruebas unita
 | Requisito | Estado | Evidencia |
 |---|---|---|
 | RF-02 extracción con cita, confirmación humana y bloqueo | **Implementado y probado (simulado + PostgreSQL real)**. Calidad de extracción con un LLM real: **no medida** | `test_extraccion_reglas.py`, `rol-c-pytest-integracion-postgres-real.txt` |
-| RF-09 consultas con cita y abstención | **Implementado y probado (simulado)**. Escenario Gherkin "15 días, art. 39": pasa con un LLM guionado; con la heurística de la demo la respuesta cita el reglamento (20 días) en lugar de la ley (P-10) | `test_consulta_rag.py`, `rol-c-demo-cli-simulada.txt` |
+| RF-09 consultas con cita y abstención | **Implementado y probado (simulado)**. La ley y el reglamento se recuperan por separado: la demo responde 15 días (art. 39) y aparte 20 días (reglamento). Se rechazan citas literales sin relación con la respuesta | `test_consulta_rag.py`, `rol-c-demo-cli-simulada.txt` |
 | Adaptador LLM intercambiable | Implementado; Gemini **no ejecutado contra el servicio real** | `test_adaptador_gemini.py` |
 | NFR-03 (P95 ≤ 8 s, P99 ≤ 15 s a 5 RPS) | **No medido.** Requiere proveedor real y k6 (Rol D) | — |
-| NFR-06 (degradación ≤ 2 s) | **Verificado solo con dobles**: 0,003 s con el proveedor caído, 1,0 s por timeout y 0,002 s con el circuito abierto. Una primera llamada que se cuelga espera el timeout configurado (P-02) | `rol-c-skill-validacion-rag.txt` (V5) |
+| NFR-06 (degradación ≤ 2 s) | **Parcial, con la configuración entregada:** proveedor caído < 2 s y circuito abierto < 2 s; la primera llamada colgada espera el timeout de 7 s (limitación aceptada, A-06). Continuidad de los endpoints deterministas y RTO/RPO: dependen del prototipo integrado (Roles A, B y D) | `test_config_entregada_*` |
 | NFR-08 (0 datos personales al LLM) | **Verificado con casos de prueba**, con una limitación conocida (P-09). No se considera cumplido | V4, `test_ningun_dato_personal_llega_al_proveedor` |

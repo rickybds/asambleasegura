@@ -6,8 +6,8 @@
 
 Todo el código y la configuración del Rol C los generó **Claude Code** (Anthropic) en una sola sesión supervisada el 8 de diciembre de 2026. El integrante no editó a mano ningún archivo de `src/`, `tests/` ni `skills/`. La supervisión consistió en dar el brief por fases, corregir el contexto y autorizar las acciones sensibles, como hacer push. La trazabilidad está en:
 
-- `docs/specs/prompt-logbook.md`, entradas E-06 a E-12: prompts, técnica, archivos, resultados, errores y prompts correctivos.
-- `skills/revision-humana.md`: tabla de errores de la IA (R-01 a R-12), separados entre los que la IA detectó y corrigió sola [IA] y las intervenciones humanas [HUMANO], más la lista de decisiones **pendientes** de revisión humana (P-01 a P-12).
+- `docs/specs/prompt-logbook.md`, entradas E-06 a E-11: prompts, técnica, archivos, resultados, errores y prompts correctivos.
+- `skills/revision-humana.md`: tabla de errores de la IA (R-01 a R-17), separados entre los que la IA detectó y corrigió sola [IA] y las intervenciones humanas [HUMANO], más la lista de decisiones **pendientes** de revisión humana (P-01 a P-12).
 - `docs/specs/evidencia/ (archivos rol-c-*)`: salidas reales de pruebas, skills, mutaciones y la demo.
 
 **Metodología.** (1) Inspección del repositorio y del contexto del equipo antes de generar código: enunciado oficial, guía de reparto y acuerdos del grupo (PostgreSQL 16 + pgvector y Python + FastAPI). (2) Especificación primero: los escenarios Gherkin de RF-02 y RF-09 de la Entrega 1 se volvieron pruebas. (3) Arquitectura hexagonal estricta: `domain` sin dependencias, `ports` con `LLMProvider`, `application` con los casos de uso y `adapters` con Gemini, FakeLLM, pgvector y FastAPI. (4) Verificación determinista de todo lo que produce el modelo: citas literales con huella SHA-256 de la fuente, cifras respaldadas por la cita y JSON validado. (5) Pruebas adversariales y mutaciones para descartar pruebas engañosas. (6) Skills con un script cuyo código de salida decide el resultado, no el criterio del modelo.
@@ -38,4 +38,4 @@ Todo el código y la configuración del Rol C los generó **Claude Code** (Anthr
 | R-01 | La guardia de privacidad habría marcado el texto de la ley como dato personal | Autorrevisión | Expresión regular con alcance de mayúsculas |
 | R-05, R-06 | Falsos positivos o duplicados en las propias skills | Ejecución de las skills | Patrones con límites y deduplicación |
 
-La tabla completa (R-01 a R-12) y los pendientes de revisión humana están en `skills/revision-humana.md`.
+La tabla completa (R-01 a R-17) y los pendientes de revisión humana están en `skills/revision-humana.md`.

@@ -30,8 +30,8 @@ def fragmentar_por_articulo(documento: DocumentoNormativo) -> list[Fragmento]:
         articulo = m.group(1)
         fragmentos.append(
             Fragmento(
-                id=f"{documento.id}@{documento.version}#art-{articulo}",
-                documento_id=documento.id,
+                id=f"{documento.clave}@{documento.version}#art-{articulo}",
+                documento_id=documento.clave,
                 documento_titulo=documento.titulo,
                 tipo=documento.tipo,
                 version_documento=documento.version,

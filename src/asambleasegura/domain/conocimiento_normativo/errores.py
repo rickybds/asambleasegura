@@ -17,5 +17,9 @@ class ReglaNoConfirmada(ErrorConocimientoNormativo):
     """Se intentó entregar al motor determinista una regla sin confirmación humana."""
 
 
+class VersionDocumentoModificada(ErrorConocimientoNormativo):
+    """Se intentó registrar otro texto con el mismo documento y versión (las versiones son inmutables)."""
+
+
 class CitaNoVerificable(ErrorConocimientoNormativo):
     """La cita propuesta no aparece literalmente en la fuente."""

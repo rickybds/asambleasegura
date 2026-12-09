@@ -44,6 +44,12 @@ class DocumentoNormativo:
     copropiedad_id: str | None = None
 
     @property
+    def clave(self) -> str:
+        """Identidad del documento: el reglamento se aísla por copropiedad (dos conjuntos
+        pueden cargar archivos con el mismo nombre y versión)."""
+        return self.id if self.copropiedad_id is None else f"{self.copropiedad_id}/{self.id}"
+
+    @property
     def huella(self) -> str:
         """SHA-256 del texto: identifica de forma verificable la versión exacta usada."""
         return hashlib.sha256(normalizar_texto(self.texto).encode("utf-8")).hexdigest()
@@ -157,6 +163,13 @@ class ReglaPropia:
         if self.estado is EstadoRegla.AMBIGUA and self.tipo is TipoRegla.UMBRAL_MAYORIA and umbral is None:
             raise TransicionInvalida(
                 "Una regla ambigua de mayoría solo se confirma si el revisor fija el umbral."
+            )
+        if umbral is not None and umbral > TOPE_MAYORIA_LEY_675:
+            # Ley 675, art. 45: las mayorías superiores al 70 % se entienden por no escritas
+            # (salvo la extinción de la propiedad horizontal, fuera del alcance de este prototipo).
+            raise TransicionInvalida(
+                f"Umbral de {umbral:g} %: supera el 70 % del art. 45 de la Ley 675 y se entiende por no "
+                "escrito. Confírmela con umbral_porcentaje=70 o recházela."
             )
         return replace(
             self,

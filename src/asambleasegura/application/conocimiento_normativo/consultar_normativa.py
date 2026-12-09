@@ -84,11 +84,7 @@ class ConsultarNormativa:
 
         # 2. Recuperación (embeddings locales por defecto: no salen datos del sistema).
         vector = self._emb.embeber([pregunta_segura])[0]
-        recuperados = [
-            r
-            for r in self._repo.buscar_similares(vector, self._cfg.k, copropiedad_id)
-            if r.puntaje >= self._cfg.similitud_minima
-        ]
+        recuperados = self._recuperar(vector, copropiedad_id)
         if not recuperados:
             return RespuestaConsulta(
                 pregunta=pregunta_segura,
@@ -122,6 +118,20 @@ class ConsultarNormativa:
         return respuesta
 
     # ------------------------------------------------------------------ privados
+    def _recuperar(self, vector, copropiedad_id: str | None) -> list[FragmentoRecuperado]:
+        """Recupera la ley y el reglamento por separado para que ninguno desplace al otro:
+        si ambos responden (p. ej., 15 días en la ley y 20 en el reglamento), se citan ambos."""
+        minimo = self._cfg.similitud_minima
+        ley = [r for r in self._repo.buscar_similares(vector, self._cfg.k, None)
+               if r.fragmento.copropiedad_id is None and r.puntaje >= minimo]
+        propio: list[FragmentoRecuperado] = []
+        if copropiedad_id:
+            propio = [r for r in self._repo.buscar_similares(vector, self._cfg.k, copropiedad_id)
+                      if r.fragmento.copropiedad_id == copropiedad_id and r.puntaje >= minimo]
+        elegidos = ley[:1] + propio[:1]
+        resto = sorted(ley[1:] + propio[1:], key=lambda r: r.puntaje, reverse=True)
+        return (elegidos + resto)[: self._cfg.k]
+
     def _generar(
         self, pregunta: str, recuperados: list[FragmentoRecuperado], advertencias: list[str]
     ) -> RespuestaConsulta:
@@ -171,6 +181,9 @@ class ConsultarNormativa:
                 advertencias.append(f"Cita no verificable descartada: {exc}")
         if not citas:
             raise RespuestaInvalida("la respuesta no tiene ninguna cita verificable")
+        if _respaldo_lexico(texto, citas) < 0.5:
+            # Cita literal pero sin relación con la conclusión: no se acepta como fundamento.
+            raise RespuestaInvalida("la respuesta no se apoya en el contenido de sus citas")
         respaldo = set().union(*(numeros_en(c.texto) for c in citas))
         sin_respaldo = numeros_en(texto) - respaldo - numeros_en(pregunta) - {
             n for c in citas for n in numeros_en(c.referencia)
@@ -222,3 +235,20 @@ class ConsultarNormativa:
             motivo=motivo,
             advertencias=tuple(advertencias),
         )
+
+
+def _palabras(texto: str) -> set[str]:
+    import re
+    import unicodedata
+    plano = unicodedata.normalize("NFKD", texto.casefold())
+    plano = "".join(ch for ch in plano if not unicodedata.combining(ch))
+    return set(re.findall(r"[a-z]{5,}", plano))
+
+
+def _respaldo_lexico(respuesta: str, citas: list[Cita]) -> float:
+    """Proporción de palabras de contenido de la respuesta que aparecen en sus citas."""
+    propias = _palabras(respuesta) - {"segun", "fuente", "reglamento", "copropiedad"}
+    if not propias:
+        return 1.0
+    citadas = set().union(*(_palabras(c.texto) for c in citas))
+    return len(propias & citadas) / len(propias)

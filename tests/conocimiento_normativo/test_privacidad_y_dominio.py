@@ -102,3 +102,42 @@ def test_regresion_delimitador_no_dispara_la_guardia_de_privacidad():
         d = nuevo_delimitador()
         assert not any(ch.isdigit() for ch in d)
         assert guardia.detectar(f"<{d}>texto</{d}>") == []
+
+
+# --- Identidad e inmutabilidad de documentos (revisión del PR #1) -------------------------
+
+def test_dos_copropiedades_con_el_mismo_archivo_no_se_mezclan(repo_conocimiento, embeddings, guardia):
+    from asambleasegura.application.conocimiento_normativo.indexar_documento import IndexarDocumentoNormativo
+    from asambleasegura.domain.conocimiento_normativo.modelos import DocumentoNormativo, TipoDocumento
+
+    def doc(copropiedad, dias):
+        return DocumentoNormativo(
+            id="reglamento", tipo=TipoDocumento.REGLAMENTO, titulo="Reglamento", version="v1",
+            texto=f"ARTÍCULO 1. CONVOCATORIA. Se convoca con {dias} días de antelación.",
+            fuente="prueba", fecha_consulta="", copropiedad_id=copropiedad,
+        )
+    indexar = IndexarDocumentoNormativo(repo_conocimiento, embeddings, guardia)
+    a, b = indexar.ejecutar(doc("conjunto-a", "diez (10)")), indexar.ejecutar(doc("conjunto-b", "veinte (20)"))
+    assert a.documento_id != b.documento_id
+    vector = embeddings.embeber(["convocatoria antelación"])[0]
+    textos_b = [r.fragmento.texto for r in repo_conocimiento.buscar_similares(vector, 4, "conjunto-b")]
+    assert textos_b and all("veinte" in t for t in textos_b)
+
+
+def test_una_version_publicada_no_se_puede_reescribir(repo_conocimiento, embeddings, guardia):
+    from dataclasses import replace
+
+    from asambleasegura.application.conocimiento_normativo.indexar_documento import IndexarDocumentoNormativo
+    from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
+    from asambleasegura.domain.conocimiento_normativo.modelos import DocumentoNormativo, TipoDocumento
+
+    original = DocumentoNormativo(
+        id="reglamento", tipo=TipoDocumento.REGLAMENTO, titulo="Reglamento", version="v1",
+        texto="ARTÍCULO 1. CONVOCATORIA. Se convoca con diez (10) días de antelación.",
+        fuente="prueba", fecha_consulta="", copropiedad_id="conjunto-a",
+    )
+    indexar = IndexarDocumentoNormativo(repo_conocimiento, embeddings, guardia)
+    indexar.ejecutar(original)
+    indexar.ejecutar(original)  # reindexar el mismo texto es idempotente
+    with pytest.raises(VersionDocumentoModificada):
+        indexar.ejecutar(replace(original, texto=original.texto.replace("diez (10)", "cinco (5)")))

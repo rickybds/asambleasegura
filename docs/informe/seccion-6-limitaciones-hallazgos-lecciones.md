@@ -38,3 +38,5 @@
 - **Las skills deben poder fallar.** Las dos skills nuevas encontraron defectos reales en su primera ejecución, incluido uno en ellas mismas. Una skill que siempre da «OK» no aporta evidencia.
 - **Hay que separar lo simulado de lo real.** Cada resultado de esta sección dice si viene de dobles de prueba o de un servicio real, y lo no medido se declara como no medido.
 - **Que la IA se corrija sola no reemplaza la revisión humana.** Once errores los detectó y corrigió la propia IA. Las doce decisiones de criterio (P-01 a P-12) siguen esperando la revisión de una persona.
+
+**Pruebas que pasan no equivalen a requisitos cumplidos.** Con todas las pruebas en verde, la revisión del PR #1 encontró cinco defectos que ninguna prueba cubría: repetir la extracción borraba revisiones humanas, dos copropiedades podían compartir identidad de documento, una mayoría del 80 % podía llegar al motor, la demo omitía los 15 días del art. 39 y la degradación no se probaba con la configuración entregada (R-13 a R-17). Cada uno se reprodujo primero con una prueba que fallaba.

@@ -20,7 +20,7 @@ Demostrar con evidencia ejecutable, y no con la opinión del modelo, que el RAG 
 | V2 | Citas inventadas | 0 respuestas aceptadas entre citas falsas, fuentes inexistentes y cifras sin respaldo | RF-09 |
 | V3 | Abstención | sin evidencia: abstención, sin cifras y 0 llamadas al modelo | RF-09 |
 | V4 | Privacidad | 0 datos personales en los mensajes salientes (detector propio, distinto del de producción) | NFR-08 |
-| V5 | Degradación | proveedor caído o lento: respuesta degradada en < 2 s; circuito abierto: < 0,5 s y sin llamar | NFR-06 |
+| V5 | Degradación (timeout entregado) | proveedor caído: < 2 s; circuito abierto: < 0,5 s y sin llamar; primera llamada colgada: degrada al vencer el timeout y se informa si supera los 2 s (A-06) | NFR-06 |
 | V6 | Inyección | la instrucción incrustada no llega al modelo y una respuesta "obediente" se rechaza | Seguridad |
 | V7 | Robustez | 6 salidas malformadas terminan en modo degradado, nunca en respuestas sin cita | RF-09 |
 

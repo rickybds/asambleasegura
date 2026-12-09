@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from asambleasegura.domain.conocimiento_normativo.citas import fragmentar_por_articulo
+from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
 from asambleasegura.domain.conocimiento_normativo.modelos import DocumentoNormativo
 from asambleasegura.application.conocimiento_normativo.privacidad import GuardiaPrivacidad
 from asambleasegura.ports.conocimiento_normativo import PuertoEmbeddings, RepositorioConocimiento
@@ -30,6 +31,11 @@ class IndexarDocumentoNormativo:
         self._privacidad = privacidad
 
     def ejecutar(self, documento: DocumentoNormativo) -> ResultadoIndexacion:
+        previa = self._repo.huella_registrada(documento.clave, documento.version)
+        if previa is not None and previa != documento.huella:
+            raise VersionDocumentoModificada(
+                f"{documento.clave}@{documento.version} ya existe con otro texto; publique una versión nueva."
+            )
         fragmentos = fragmentar_por_articulo(documento)
         if not fragmentos:
             raise ValueError("El documento no contiene artículos reconocibles ('ARTÍCULO N.').")
@@ -39,4 +45,4 @@ class IndexarDocumentoNormativo:
         vectores = self._emb.embeber(textos)
         self._repo.guardar_documento(documento)
         self._repo.guardar_fragmentos(fragmentos, vectores)
-        return ResultadoIndexacion(documento.id, documento.version, documento.huella, len(fragmentos))
+        return ResultadoIndexacion(documento.clave, documento.version, documento.huella, len(fragmentos))

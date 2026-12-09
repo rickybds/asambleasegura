@@ -21,11 +21,15 @@ class ConocimientoEnMemoria:
         self._fragmentos: dict[str, tuple[Fragmento, list[float]]] = {}
 
     def guardar_documento(self, documento: DocumentoNormativo) -> None:
-        self.documentos[f"{documento.id}@{documento.version}"] = documento
+        self.documentos.setdefault(f"{documento.clave}@{documento.version}", documento)
+
+    def huella_registrada(self, documento_id: str, version: str) -> str | None:
+        d = self.documentos.get(f"{documento_id}@{version}")
+        return d.huella if d else None
 
     def guardar_fragmentos(self, fragmentos, vectores) -> None:
         for f, v in zip(fragmentos, vectores, strict=True):
-            self._fragmentos[f.id] = (f, list(v))
+            self._fragmentos.setdefault(f.id, (f, list(v)))  # versiones inmutables
 
     def buscar_similares(self, vector, k, copropiedad_id):
         candidatos = [
@@ -46,6 +50,9 @@ class ReglasEnMemoria:
         self._reglas: dict[str, ReglaPropia] = {}
 
     def guardar(self, regla: ReglaPropia) -> None:
+        previa = self._reglas.get(regla.id)
+        if previa is not None and previa.estado in (EstadoRegla.CONFIRMADA, EstadoRegla.RECHAZADA):
+            return  # mismo resguardo que la base de datos: un estado terminal no se sobrescribe
         self._reglas[regla.id] = regla
 
     def obtener(self, regla_id: str) -> ReglaPropia | None:

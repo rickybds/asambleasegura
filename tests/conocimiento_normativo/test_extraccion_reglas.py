@@ -182,3 +182,56 @@ def test_datos_personales_del_reglamento_no_llegan_al_modelo(reglamento, repo_re
     enviados = "\n".join(s.mensaje for s in llm.recibidas)
     for dato in ["Marta", "Pérez", "52.123.456", "marta.perez@ejemplo.com", "310 555 1234"]:
         assert dato not in enviados
+
+
+# --- Regresiones de la revisión del PR #1 -------------------------------------------------
+
+def test_repetir_la_extraccion_no_borra_una_confirmacion(reglamento, repo_reglas, guardia, reloj):
+    """Volver a extraer el mismo reglamento conserva la revisión humana (RF-02)."""
+    extraer = ExtraerReglasDelReglamento(LLMHeuristicoLocal(), repo_reglas, guardia)
+    regla_60 = next(r for r in extraer.ejecutar(reglamento).reglas if r.umbral_porcentaje == 60.0)
+    RevisarReglaPropia(repo_reglas, reloj).confirmar(regla_60.id, revisor="revisor-1")
+
+    segunda = extraer.ejecutar(reglamento)
+
+    assert repo_reglas.obtener(regla_60.id).estado is EstadoRegla.CONFIRMADA
+    assert [r.regla_id for r in ConsultarReglasAplicables(repo_reglas).ejecutar(COPROPIEDAD, "2025-01").reglas] == [regla_60.id]
+    assert any("se conserva la revisión" in a for a in segunda.advertencias)
+
+
+def test_repetir_la_extraccion_no_revive_una_regla_rechazada(reglamento, repo_reglas, guardia, reloj):
+    extraer = ExtraerReglasDelReglamento(LLMHeuristicoLocal(), repo_reglas, guardia)
+    regla_60 = next(r for r in extraer.ejecutar(reglamento).reglas if r.umbral_porcentaje == 60.0)
+    RevisarReglaPropia(repo_reglas, reloj).rechazar(regla_60.id, revisor="revisor-1", comentario="no aplica")
+    extraer.ejecutar(reglamento)
+    assert repo_reglas.obtener(regla_60.id).estado is EstadoRegla.RECHAZADA
+
+
+def test_umbral_superior_al_70_no_se_puede_confirmar_tal_cual(reglamento, repo_reglas, guardia, reloj):
+    """Art. 45 de la Ley 675: la mayoría del 80 % se entiende por no escrita (RF-02/RF-05)."""
+    res = ExtraerReglasDelReglamento(LLMHeuristicoLocal(), repo_reglas, guardia).ejecutar(reglamento)
+    regla_80 = next(r for r in res.reglas if r.umbral_porcentaje == 80.0)
+    revisar = RevisarReglaPropia(repo_reglas, reloj)
+    with pytest.raises(TransicionInvalida, match="art. 45"):
+        revisar.confirmar(regla_80.id, revisor="revisor-1")
+    revisar.confirmar(regla_80.id, revisor="revisor-1", umbral_porcentaje=70)
+    conjunto = ConsultarReglasAplicables(repo_reglas).ejecutar(COPROPIEDAD, "2025-01")
+    assert [r.umbral_porcentaje for r in conjunto.reglas] == [70]
+
+
+def test_regla_confirmada_por_encima_del_70_no_llega_al_motor(reglamento, repo_reglas, guardia, reloj):
+    """Defensa en profundidad: un dato antiguo confirmado con 80 % queda excluido del conjunto."""
+    from dataclasses import replace
+    res = ExtraerReglasDelReglamento(LLMHeuristicoLocal(), repo_reglas, guardia).ejecutar(reglamento)
+    regla_80 = next(r for r in res.reglas if r.umbral_porcentaje == 80.0)
+    regla_60 = next(r for r in res.reglas if r.umbral_porcentaje == 60.0)
+    confirmada_60 = regla_60.confirmar("revisor-1", reloj.ahora())
+    # Se fuerza el estado sin pasar por confirmar() para simular datos previos a la corrección.
+    forzada = replace(confirmada_60, id=regla_80.id, umbral_porcentaje=80.0, cita=regla_80.cita)
+    repo_reglas._reglas[forzada.id] = forzada
+    repo_reglas.guardar(confirmada_60)
+    conjunto = ConsultarReglasAplicables(repo_reglas).ejecutar(COPROPIEDAD, "2025-01")
+    assert [r.regla_id for r in conjunto.reglas] == [regla_60.id]
+    assert conjunto.excluidas == (regla_80.id,)
+    with pytest.raises(ReglaNoConfirmada):
+        ReglaAplicable.desde(forzada)

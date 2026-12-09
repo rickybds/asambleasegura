@@ -72,6 +72,10 @@ class RepositorioConocimiento(Protocol):
 
     def guardar_documento(self, documento: DocumentoNormativo) -> None: ...
 
+    def huella_registrada(self, documento_id: str, version: str) -> str | None:
+        """SHA-256 del texto ya registrado con esa identidad y versión, o None."""
+        ...
+
     def guardar_fragmentos(
         self, fragmentos: Sequence[Fragmento], vectores: Sequence[Sequence[float]]
     ) -> None: ...

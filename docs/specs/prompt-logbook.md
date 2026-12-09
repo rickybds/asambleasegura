@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-10:** Ricardo Santamaría.
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Ricardo Santamaría.
 
 ## 1. Herramientas y configuración
 
@@ -13,7 +13,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 1 | `skills/ddd-impacto-bdd/`: mide el impacto de un cambio de dominio en requisitos y escenarios |
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | Otras IA del equipo | **Pendiente:** cada integrante agrega aquí las que haya usado, con sus prompts |
-| IA del Rol C (Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-06 a E-10 |
+| IA del Rol C (Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-06 a E-11 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -33,6 +33,7 @@ Resumen de técnicas por entrada:
 | E-08 | Spec-Driven Prompting + pruebas adversariales |
 | E-09 | Spec-Driven Prompting |
 | E-10 | Spec-Driven Prompting (auditoría contra la guía del equipo) + verificación por mutaciones |
+| E-11 | Revisión de código guiada por hallazgos + pruebas de regresión |
 
 ### E-01 · Elegir el problema
 - **Técnica:** *Tool Use / Grounding* + *Role Prompting con restricciones* — búsqueda web filtrada por la rúbrica (problema colombiano, sin solución pública equivalente), pidiendo que descarte las ideas que ya tienen competidores.
@@ -98,6 +99,13 @@ Resumen de técnicas por entrada:
 - **Prompt (síntesis técnica):** desactivar una por una las garantías principales y comprobar que la suite falle en cada caso.
 - **Respuesta:** la suite falló en las siete mutaciones (`docs/specs/evidencia/rol-c-mutaciones-pruebas.txt`).
 - **Pendiente:** las decisiones abiertas están en `skills/revision-humana.md`.
+
+### E-11 · Corregir los hallazgos de la revisión del PR
+- **Técnica:** revisión de código guiada por hallazgos + pruebas de regresión: cada hallazgo se reproduce primero con una prueba que falla y luego se corrige el código.
+- **Prompt (síntesis técnica):** clasificar los hallazgos de la revisión del PR #1 por rol y corregir los del Rol C con pruebas de regresión, sin debilitar las existentes; documentar como dependencias los de otros roles.
+- **Respuesta:** corrigió la pérdida de revisiones al repetir la extracción, la identidad de documentos, la confirmación de mayorías superiores al 70 %, el escenario de los 15 días del art. 39 y las pruebas de degradación con la configuración entregada (R-13 a R-17).
+- **Qué falló:** las pruebas anteriores pasaban sin detectar esos casos; las nuevas fallaron con el código anterior y pasan con la corrección.
+- **Cómo lo refiné:** las dependencias de otros roles quedaron en `docs/specs/rol-c/README.md` y en `hallazgos.md` (A-10 a A-12).
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
