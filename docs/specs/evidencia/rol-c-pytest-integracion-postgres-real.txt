@@ -13,3 +13,14 @@ tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_p
 tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
 
 ======================= 2 passed, 64 deselected in 0.35s =======================
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+# REAL: PostgreSQL 16 + pgvector local (base de pruebas desechable).
+collecting ... collected 83 items / 80 deselected / 3 selected
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 33%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [ 66%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones PASSED [100%]
+
+======================= 3 passed, 80 deselected in 0.50s =======================

@@ -33,3 +33,22 @@ M6 umbral de similitud (abstención) desactivado
 M7 timeout del adaptador resiliente desactivado
   -> 1 failed, 62 passed, 3 skipped in 5.65s
 # Las mutaciones se reescribieron para la nueva estructura; los conteos de fallos difieren de la corrida anterior, pero las 7 siguen detectadas.
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+# Prueba de mutaciones manual (2026-12-09T02:50:35Z), estructura por capas.
+M1 verificación de citas desactivada (domain/conocimiento_normativo/citas.py)
+  -> 3 failed, 70 passed, 4 skipped in 15.72s
+M2 lenguaje publicado entrega reglas no confirmadas
+  -> 1 failed, 72 passed, 4 skipped in 15.89s
+M3 saneamiento de instrucciones desactivado
+  -> 7 failed, 66 passed, 4 skipped in 15.73s
+M4 anonimización desactivada
+  -> 3 failed, 70 passed, 4 skipped in 15.89s
+M5 control de cifras sin respaldo desactivado
+  -> 2 failed, 71 passed, 4 skipped in 15.74s
+M6 umbral de similitud (abstención) desactivado
+  -> 2 failed, 71 passed, 4 skipped in 15.91s
+M7 timeout del adaptador resiliente desactivado
+  -> 2 failed, 71 passed, 4 skipped in 35.76s
+# M6 se reescribió porque cambió la recuperación (ley y reglamento por separado). Las 7 mutaciones siguen detectadas.

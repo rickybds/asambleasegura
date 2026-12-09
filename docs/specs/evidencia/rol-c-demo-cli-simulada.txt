@@ -94,3 +94,51 @@ $ PYTHONPATH=src python3 -m asambleasegura.adapters.cli_conocimiento demo
 }
 
 Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+
+## 2. Antes de la confirmación humana: reglas aplicables al motor
+0 reglas
+
+## 3. Confirmación (DEMO: revisor ficticio, no es una revisión humana real)
+1 regla(s) aplicable(s); versión del conjunto: d285cbf9381ada50
+
+## 4. Consultas (RF-09)
+
+> ¿Con cuánta antelación se convoca la asamblea ordinaria?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": false,
+  "degradada": false,
+  "motivo": "",
+  "respuesta": "Según la ley: La convocatoria la efectuará el administrador, con una antelación no inferior a quince (15) días calendario. Según el reglamento de la copropiedad: La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.",
+  "citas": [
+    {
+      "referencia": "Ley 675 de 2001, art. 39",
+      "version": "senado-consulta-2026-12-08",
+      "texto": "La convocatoria la efectuará el administrador, con una antelación no inferior a quince (15) días calendario."
+    },
+    {
+      "referencia": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20",
+      "version": "2025-01",
+      "texto": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario."
+    }
+  ],
+  "advertencias": []
+}
+
+> ¿Qué tasa de interés de mora puede cobrar el conjunto?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": true,
+  "degradada": false,
+  "motivo": "sin fragmentos relevantes",
+  "respuesta": "No hay fundamento suficiente en los documentos cargados para responder esta consulta. No se entrega una respuesta para evitar afirmaciones sin respaldo.",
+  "citas": [],
+  "advertencias": []
+}
+
+Prompts enviados al proveedor: 8; bloqueados por privacidad: 0

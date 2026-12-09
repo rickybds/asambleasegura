@@ -46,3 +46,8 @@ Archivos analizados: 12 (en capas: 10) | Violaciones: 6 | Advertencias: 0
   ERROR H5 violacion/ctx/domain/regla.py:4 -> violacion.otro.domain.modelo ('ctx' usa el interior de 'otro')
   ERROR H1 violacion/ctx/domain/regla.py:5 -> violacion.ctx.adapters.llm (el dominio importa infrastructure)
 RESULTADO: FALLA
+
+
+# ===== Re-ejecución 2026-12-09T02:57:16Z tras corregir los hallazgos de la revisión del PR #1 (R-13 a R-17) e integrar la rama del Rol B =====
+Archivos analizados: 48 (en capas: 47) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK
