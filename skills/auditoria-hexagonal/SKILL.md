@@ -28,7 +28,7 @@ La capa se deduce de la carpeta (`domain/`, `application/`, `adapters/`) y el co
 
 ## Instrucciones de ejecución
 1. `python3 skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura`
-2. Si el resultado es `FALLA`, corrige el código, no el auditor: mueve el import detrás de un puerto (`application/puertos.py`) e inyecta el adaptador desde `adapters/config.py`.
+2. Si el resultado es `FALLA`, corrige el código, no el auditor: mueve el import detrás de un puerto (`ports/`) e inyecta el adaptador desde `adapters/config.py`.
 3. Repite hasta `RESULTADO: OK` y registra la corrección en `docs/specs/prompt-logbook.md`.
 4. Para CI o para otra herramienta: `--json` entrega la lista de hallazgos.
 
@@ -42,7 +42,7 @@ La capa se deduce de la carpeta (`domain/`, `application/`, `adapters/`) y el co
 python3 skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura          # OK, código 0
 python3 skills/auditoria-hexagonal/audit_hexagonal.py skills/auditoria-hexagonal/ejemplos/violacion   # 6 errores, código 1
 ```
-Salidas reales: `docs/specs/rol-c/evidencia/skill-auditoria-hexagonal.txt`.
+Salidas reales: `docs/specs/evidencia/rol-c-skill-auditoria-hexagonal.txt`.
 
 ## Limitaciones
 - Solo Python. Analiza imports estáticos; un import dinámico se reporta como advertencia, sin resolverlo.

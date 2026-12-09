@@ -38,7 +38,7 @@ Demostrar con evidencia ejecutable, y no con la opinión del modelo, que el RAG 
 ```bash
 PYTHONPATH=src python3 skills/validacion-rag/validar_rag.py
 ```
-Salidas reales, incluidas las dos ejecuciones fallidas y su análisis: `docs/specs/rol-c/evidencia/skill-validacion-rag.txt`.
+Salidas reales, incluidas las dos ejecuciones fallidas y su análisis: `docs/specs/evidencia/rol-c-skill-validacion-rag.txt`.
 
 ## Limitaciones
 - El corpus de prueba es un extracto de la Ley 675 y un reglamento **ficticio**.

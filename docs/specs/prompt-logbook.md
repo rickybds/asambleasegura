@@ -104,13 +104,18 @@ Las entradas resumen el trabajo real de la sesión del 8 de diciembre de 2026 (2
 
 ### E-11 · ¿Son engañosas las pruebas?
 - **Técnica:** mutaciones manuales. Se desactivaron, una por una, siete garantías.
-- **Resultado:** la suite falló en las siete (`docs/specs/rol-c/evidencia/mutaciones-pruebas.txt`).
+- **Resultado:** la suite falló en las siete (`docs/specs/evidencia/rol-c-mutaciones-pruebas.txt`).
 
 ### E-12 · Corrección humana del alcance
 - **Prompt [HUMANO]:** "revisa también .env.example… revisa las asignaciones de los otros para no pisarnos" → [IA] retiró `pyproject.toml` y `.env.example` de la raíz (son del Rol D) y dejó fragmentos en `docs/specs/rol-c/`; renombró `infrastructure/` a `adapters/` según la guía (R-11).
 
+### E-13 · Auditoría contra la guía, la RTM y los escenarios de la Entrega 1
+- **Prompt [HUMANO]:** "audita todo eso respecto a lo que me tocó a mí, a los archivos, a lo que le tocó a los otros compañeros, al entregable 1… revisa si esto de verdad es lo que se espera".
+- **Resultado [IA]:** reestructuración por capas según la guía (`domain/`, `ports/`, `application/`, `adapters/llm`, `adapters/rag`), renombres `LLMProvider` y `FakeLLM`, rutas de la API alineadas con la guía, evidencias movidas a `docs/specs/evidencia/rol-c-*.txt`, tabla de escenarios Gherkin → pruebas en `docs/specs/rol-c/README.md`, dudas A-06 a A-09 en `hallazgos.md` y borrador de ADR del LLM (`docs/specs/rol-c/adr-propuesta-llm.md`).
+- **Errores detectados:** ruta del esquema SQL rota tras el movimiento (la detectó la prueba contra PostgreSQL real) y dos ID ajenos de `hallazgos.md` cambiados por error al renumerar (detectado en el `git diff` y revertido). Ver R-12.
+
 ### Validaciones ejecutadas (Rol C)
-`pytest` (63 pasan con dobles y 2 contra PostgreSQL real), `audit_hexagonal.py` (OK; 6 de 6 violaciones plantadas detectadas), `validar_rag.py` (7 de 7 OK, simulado), mutaciones (7 de 7 detectadas). Salidas en `docs/specs/rol-c/evidencia/`.
+`pytest` (63 pasan con dobles y 2 contra PostgreSQL real), `audit_hexagonal.py` (OK; 6 de 6 violaciones plantadas detectadas), `validar_rag.py` (7 de 7 OK, simulado), mutaciones (7 de 7 detectadas). Salidas en `docs/specs/evidencia/rol-c-*.txt`.
 
 ### Pendiente de revisión humana (Rol C)
 P-01 a P-12 en `skills/revision-humana.md`. **Ninguna línea del código del Rol C tiene todavía revisión humana registrada.**
@@ -127,6 +132,7 @@ P-01 a P-12 en `skills/revision-humana.md`. **Ninguna línea del código del Rol
 | 6 (E2, Rol C) | La cita del RAG aceptaba como respaldo una oración inyectada | Prueba adversarial del art. 55 | Verificación contra el texto saneado (R-02) |
 | 7 (E2, Rol C) | Bloqueo intermitente de consultas por el delimitador aleatorio | Skill `validacion-rag` (V4), 8 de 100 | Delimitador solo con letras y prueba de regresión (R-04) |
 | 8 (E2, Rol C) | El auditor de arquitectura daba "OK" sin auditar `adapters/` | Revisión del conteo tras el renombre | Alias de capas (R-07) |
+| 9 (E2, Rol C) | Estructura de carpetas y nombres distintos de la guía del equipo; ruta SQL rota tras moverlos | Auditoría contra la guía y prueba contra PostgreSQL real | Reestructuración y corrección (R-12) |
 
 Las salidas reales están en `docs/specs/evidencia/`.
 
