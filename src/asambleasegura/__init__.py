@@ -1,1 +1,1 @@
-"""AsambleaSegura: preauditoría de asambleas de propiedad horizontal (Grupo 05)."""
+"""AsambleaSegura: pre-auditoría de validez de asambleas de copropiedad."""
