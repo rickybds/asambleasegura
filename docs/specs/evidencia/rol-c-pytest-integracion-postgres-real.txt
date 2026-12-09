@@ -3,3 +3,13 @@ $ TEST_DATABASE_URL=postgresql://... python3 -m pytest tests/conocimiento_normat
 tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 50%]
 tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
 ======================= 2 passed, 64 deselected in 0.35s =======================
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+# REAL: PostgreSQL 16 + pgvector local (base de pruebas desechable).
+collecting ... collected 66 items / 64 deselected / 2 selected
+
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
+
+======================= 2 passed, 64 deselected in 0.35s =======================

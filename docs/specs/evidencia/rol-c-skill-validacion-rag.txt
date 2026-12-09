@@ -27,3 +27,21 @@ V5  Degradación ante fallos del proveedor     OK      segundos,degradada={'caid
 V6  Resistencia a inyección en documentos     OK      instruccion_llego_al_modelo=False; r1.degradada=False; r2.motivo='respuesta inválida'
 V7  Robustez ante salidas malformadas         OK      6 salidas probadas; no degradadas=[]
 RESULTADO: OK
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ PYTHONPATH=src python3 skills/validacion-rag/validar_rag.py
+llm_fallo fallos_consecutivos=1
+llm_fallo fallos_consecutivos=1
+llm_fallo fallos_consecutivos=1
+llm_circuito_abierto fallos=2 enfriamiento_s=60
+Validación RAG (TODOS los resultados son SIMULADOS: LLM de prueba, sin proveedor real)
+ID  Propiedad                                 Estado  Evidencia
+V1  Trazabilidad de citas                     OK      1 cita(s): ['Ley 675 de 2001, art. 39']; fallas=[]
+V2  Rechazo de citas/cifras inventadas        OK      3 respuestas falsas probadas; aceptadas=[]
+V3  Abstención sin evidencia                  OK      abstencion=True, llamadas_al_modelo=0, motivo='sin fragmentos relevantes'
+V4  0 datos personales hacia el proveedor     OK      mensajes_salientes=1; fugas_detectadas=[]
+V5  Degradación ante fallos del proveedor     OK      segundos,degradada={'caido': (0.003, True), 'lento': (1.004, True), 'circuito_abierto': (0.002, True)}
+V6  Resistencia a inyección en documentos     OK      instruccion_llego_al_modelo=False; r1.degradada=False; r2.motivo='respuesta inválida'
+V7  Robustez ante salidas malformadas         OK      6 salidas probadas; no degradadas=[]
+RESULTADO: OK

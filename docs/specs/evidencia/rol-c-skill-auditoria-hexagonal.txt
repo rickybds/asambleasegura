@@ -31,3 +31,18 @@ Archivos analizados: 30 (en capas: 27) | Violaciones: 1 | Advertencias: 0
   ERROR H2 asambleasegura/conocimiento_normativo/application/consultar_normativa.py:225 -> asambleasegura.conocimiento_normativo.adapters.config (la aplicación importa infraestructura)
 RESULTADO: FALLA
 exit=0
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py src/asambleasegura
+Archivos analizados: 31 (en capas: 30) | Violaciones: 0 | Advertencias: 0
+RESULTADO: OK
+$ python3 skills/auditoria-hexagonal/audit_hexagonal.py skills/auditoria-hexagonal/ejemplos/violacion
+Archivos analizados: 12 (en capas: 10) | Violaciones: 6 | Advertencias: 0
+  ERROR H4 violacion/ctx/application/caso.py:2 -> httpx (la aplicación depende de una librería de E/S; use un puerto)
+  ERROR H2 violacion/ctx/application/caso.py:3 -> violacion.ctx.infrastructure.repo (la aplicación importa infraestructura)
+  ERROR H3 violacion/ctx/domain/regla.py:2 -> psycopg (el dominio depende de una librería externa)
+  ERROR H1 violacion/ctx/domain/regla.py:3 -> violacion.ctx.infrastructure.repo (el dominio importa infrastructure)
+  ERROR H5 violacion/ctx/domain/regla.py:4 -> violacion.otro.domain.modelo ('ctx' usa el interior de 'otro')
+  ERROR H1 violacion/ctx/domain/regla.py:5 -> violacion.ctx.adapters.llm (el dominio importa infrastructure)
+RESULTADO: FALLA

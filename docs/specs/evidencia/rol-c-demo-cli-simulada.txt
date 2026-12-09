@@ -50,3 +50,47 @@ advertencias: ['art. 55: se omitieron 1 oración(es) con forma de instrucción']
 }
 
 Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
+
+
+# ===== Re-ejecución 2026-12-09T02:13:27Z tras reestructurar por capas según la guía del equipo (R-12) =====
+$ PYTHONPATH=src python3 -m asambleasegura.adapters.cli_conocimiento demo
+
+## 2. Antes de la confirmación humana: reglas aplicables al motor
+0 reglas
+
+## 3. Confirmación (DEMO: revisor ficticio, no es una revisión humana real)
+1 regla(s) aplicable(s); versión del conjunto: acc85195c32448b3
+
+## 4. Consultas (RF-09)
+
+> ¿Con cuánta antelación se convoca la asamblea ordinaria?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": false,
+  "degradada": false,
+  "motivo": "",
+  "respuesta": "Según la fuente: La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario.",
+  "citas": [
+    {
+      "referencia": "Reglamento de propiedad horizontal del Conjunto Residencial Los Almendros, art. 20",
+      "version": "2025-01",
+      "texto": "La convocatoria a la asamblea ordinaria se enviará por correo electrónico y se publicará en la cartelera de la portería con una antelación no inferior a veinte (20) días calendario."
+    }
+  ],
+  "advertencias": []
+}
+
+> ¿Qué tasa de interés de mora puede cobrar el conjunto?
+{
+  "modelo": "simulado:heuristico-local",
+  "resultado_simulado": true,
+  "abstencion": true,
+  "degradada": false,
+  "motivo": "sin fragmentos relevantes",
+  "respuesta": "No hay fundamento suficiente en los documentos cargados para responder esta consulta. No se entrega una respuesta para evitar afirmaciones sin respaldo.",
+  "citas": [],
+  "advertencias": []
+}
+
+Prompts enviados al proveedor: 8; bloqueados por privacidad: 0
