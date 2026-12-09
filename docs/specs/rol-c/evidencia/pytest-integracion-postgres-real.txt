@@ -1,0 +1,5 @@
+# Ejecución REAL contra PostgreSQL 16.15 + pgvector 0.6.0 (instancia local efímera del entorno de desarrollo, no el docker-compose del equipo) — 2026-12-09T02:01:02Z
+$ TEST_DATABASE_URL=postgresql://... python3 -m pytest tests/conocimiento_normativo -v -m postgres
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_flujo_completo_en_postgres PASSED [ 50%]
+tests/conocimiento_normativo/test_postgres_pgvector.py::test_la_base_impide_confirmar_sin_revisor PASSED [100%]
+======================= 2 passed, 64 deselected in 0.35s =======================

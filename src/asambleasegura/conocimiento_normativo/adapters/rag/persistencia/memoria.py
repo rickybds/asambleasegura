@@ -1,0 +1,69 @@
+"""Repositorios en memoria: dobles de prueba y modo demo sin base de datos."""
+
+from __future__ import annotations
+
+import math
+from typing import Sequence
+
+from ....application.puertos import FragmentoRecuperado
+from ....domain.modelos import DocumentoNormativo, EstadoRegla, Fragmento, ReglaPropia
+
+
+def coseno(a: Sequence[float], b: Sequence[float]) -> float:
+    num = sum(x * y for x, y in zip(a, b))
+    den = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
+    return num / den if den else 0.0
+
+
+class ConocimientoEnMemoria:
+    def __init__(self) -> None:
+        self.documentos: dict[str, DocumentoNormativo] = {}
+        self._fragmentos: dict[str, tuple[Fragmento, list[float]]] = {}
+
+    def guardar_documento(self, documento: DocumentoNormativo) -> None:
+        self.documentos[f"{documento.id}@{documento.version}"] = documento
+
+    def guardar_fragmentos(self, fragmentos, vectores) -> None:
+        for f, v in zip(fragmentos, vectores, strict=True):
+            self._fragmentos[f.id] = (f, list(v))
+
+    def buscar_similares(self, vector, k, copropiedad_id):
+        candidatos = [
+            FragmentoRecuperado(f, coseno(vector, v))
+            for f, v in self._fragmentos.values()
+            # La ley aplica a todas; un reglamento solo a su copropiedad.
+            if f.copropiedad_id is None or f.copropiedad_id == copropiedad_id
+        ]
+        return sorted(candidatos, key=lambda r: r.puntaje, reverse=True)[:k]
+
+    def obtener_fragmento(self, fragmento_id: str) -> Fragmento | None:
+        par = self._fragmentos.get(fragmento_id)
+        return par[0] if par else None
+
+
+class ReglasEnMemoria:
+    def __init__(self) -> None:
+        self._reglas: dict[str, ReglaPropia] = {}
+
+    def guardar(self, regla: ReglaPropia) -> None:
+        self._reglas[regla.id] = regla
+
+    def obtener(self, regla_id: str) -> ReglaPropia | None:
+        return self._reglas.get(regla_id)
+
+    def listar(self, copropiedad_id, version_reglamento=None, estado: EstadoRegla | None = None):
+        return [
+            r
+            for r in self._reglas.values()
+            if r.copropiedad_id == copropiedad_id
+            and (version_reglamento is None or r.version_reglamento == version_reglamento)
+            and (estado is None or r.estado is estado)
+        ]
+
+
+class EventosEnMemoria:
+    def __init__(self) -> None:
+        self.publicados: list[tuple[str, dict]] = []
+
+    def publicar(self, nombre: str, datos: dict) -> None:
+        self.publicados.append((nombre, datos))

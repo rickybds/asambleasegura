@@ -13,6 +13,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 1 | `skills/ddd-impacto-bdd/`: mide el impacto de un cambio de dominio en requisitos y escenarios |
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | Otras IA del equipo | **Pendiente:** cada integrante agrega aquí las que haya usado, con sus prompts |
+| IA de Ricardo (Entrega 2, Rol C) | **Claude Code** con el modelo **Claude Opus 5.5** (Anthropic), con acceso al repositorio (clon local), a los documentos del equipo y a la web. Entradas E-06 a E-12 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -60,6 +61,60 @@ Resumen de técnicas por entrada:
 - **`impact_scan.py`:** con el término "segunda convocatoria" encontró 2 requisitos (RF-03 y RF-04) y 3 escenarios (`evidencia/impacto-segunda-convocatoria.txt`).
 - **`audit_rtm.py`:** falló con 20 inconsistencias antes de corregir y pasó después.
 
+### Entrega 2 · Rol C (autor de las entradas E-06 a E-12: Ricardo Santamaría, con Claude Code)
+
+Las entradas resumen el trabajo real de la sesión del 8 de diciembre de 2026 (20:38 a ~21:30, hora Colombia). Las marcas [IA] y [HUMANO] distinguen lo que hizo el asistente de lo que decidió Ricardo. El detalle de cada error está en `skills/revision-humana.md`.
+
+| Entrada | Técnica(s) de prompt engineering |
+|---|---|
+| E-06 | Role Prompting + Spec-Driven Prompting (brief por fases con reglas) |
+| E-07 | Tool Use / Grounding (documentos del equipo, texto oficial de la ley) |
+| E-08 | Spec-Driven Prompting (Gherkin RF-02/RF-09 → código y pruebas) |
+| E-09 | Pruebas adversariales + defensa en profundidad |
+| E-10 | Spec-Driven Prompting (skills con script determinista) |
+| E-11 | Verificación por mutaciones |
+| E-12 | Prompt correctivo humano (contexto del equipo) |
+
+### E-06 · Brief del Rol C
+- **Técnica:** *Role Prompting* ("ingeniero senior en arquitectura hexagonal, DDD, RAG y LLM") + *Spec-Driven Prompting*: siete fases (inspección, implementación, NFR, skills, pruebas, evidencias e informe) con reglas explícitas: no invadir otros roles, no inventar contenido legal, métricas ni revisiones humanas, y no hacer push sin autorización.
+- **Herramienta:** Claude Code (Claude Opus 5.5).
+- **Resultado:** el asistente inspeccionó el repositorio (solo había documentación de la Entrega 1 y dos skills) y los documentos del equipo antes de escribir código.
+
+### E-07 · Contexto y fuente legal
+- **Prompt:** "Revisa la documentación y los archivos que me han compartido… dime si tengo que esperar algo."
+- **Resultado:** [IA] encontró el enunciado oficial, la plantilla `grupo-5-e2` y la guía de reparto del equipo (stack acordado: PostgreSQL 16 + pgvector y Python + FastAPI).
+- **Qué falló:** el contenedor no tenía acceso al sitio de la Secretaría del Senado (HTTP 403 del proxy). [IA] Obtuvo el texto oficial de los arts. 39 a 49 desde el sitio de la Secretaría del Senado con un navegador y lo guardó en `corpus/` con la fuente y la fecha. Queda **pendiente de cotejo humano** (P-01).
+- **Archivos:** `corpus/ley_675_2001_extracto.md`, `corpus/reglamento_ficticio_conjunto_los_almendros.md`.
+
+### E-08 · Implementación de RF-02, RF-09 y el adaptador LLM
+- **Prompt (resumen):** construir el contexto Conocimiento Normativo con puertos independientes del proveedor, citas verificables, confirmación humana, abstención, degradación y dobles de prueba.
+- **Decisiones generadas:** cita = texto literal verificado de forma determinista contra la fuente versionada (SHA-256); un umbral que no aparece en la cita se descarta; `ReglaAplicable` solo se construye con reglas confirmadas; cortacircuitos + timeout; guardia de privacidad como última barrera antes del proveedor; modo degradado extractivo.
+- **Archivos:** `src/asambleasegura/conocimiento_normativo/**`.
+- **Errores detectados [IA]:** R-01 (falso positivo de privacidad sobre el texto legal), R-03 (cita del modo degradado) y R-09 (rótulo de la CLI).
+
+### E-09 · Pruebas adversariales
+- **Prompt:** pruebas para citas inexistentes, abstención, confirmación, bloqueo, fallos y timeouts, salidas malformadas, datos personales e instrucciones maliciosas, sin modificar pruebas para que pasen.
+- **Resultado:** 66 pruebas; 63 pasan con dobles, 2 pasan contra PostgreSQL 16.15 + pgvector 0.6.0 reales (instancia local) y 1 (Gemini real) se omite por no tener API key.
+- **Error detectado [IA]:** R-02. Al escribir la prueba del art. 55 se vio que una cita a la oración inyectada pasaba la verificación. Se corrigió el producto, no la prueba.
+
+### E-10 · Skills nuevas
+- **Prompt:** dos skills de arquitectura y programación, distintas de las de la Entrega 1, con SKILL.md y un script verificable.
+- **Resultado:** `auditoria-hexagonal` (H1 a H6) y `validacion-rag` (V1 a V7).
+- **Errores detectados al ejecutarlas:** R-04 (**defecto real del producto**, intermitente: 8 de 100 antes de corregir y 0 de 100 después), R-05, R-06 y R-07 (falso "OK" tras renombrar carpetas).
+
+### E-11 · ¿Son engañosas las pruebas?
+- **Técnica:** mutaciones manuales. Se desactivaron, una por una, siete garantías.
+- **Resultado:** la suite falló en las siete (`docs/specs/rol-c/evidencia/mutaciones-pruebas.txt`).
+
+### E-12 · Corrección humana del alcance
+- **Prompt [HUMANO]:** "revisa también .env.example… revisa las asignaciones de los otros para no pisarnos" → [IA] retiró `pyproject.toml` y `.env.example` de la raíz (son del Rol D) y dejó fragmentos en `docs/specs/rol-c/`; renombró `infrastructure/` a `adapters/` según la guía (R-11).
+
+### Validaciones ejecutadas (Rol C)
+`pytest` (63 pasan con dobles y 2 contra PostgreSQL real), `audit_hexagonal.py` (OK; 6 de 6 violaciones plantadas detectadas), `validar_rag.py` (7 de 7 OK, simulado), mutaciones (7 de 7 detectadas). Salidas en `docs/specs/rol-c/evidencia/`.
+
+### Pendiente de revisión humana (Rol C)
+P-01 a P-12 en `skills/revision-humana.md`. **Ninguna línea del código del Rol C tiene todavía revisión humana registrada.**
+
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 
 | # | Qué pasó | Cómo lo detecté | Qué hice |
@@ -69,6 +124,9 @@ Resumen de técnicas por entrada:
 | 3 | La RTM no coincidía con los escenarios | `audit_rtm.py --check` | `audit_rtm.py --regen` |
 | 4 | La fuente legal no era la oficial | Falló la página del Senado | Lo declaré en `02-dominio-ddd.md` y quedó pendiente verificar |
 | 5 | El plazo de dos meses para impugnar venía de una fuente secundaria | El artículo 49 no lo menciona | Lo marqué como A-04, pendiente de verificar |
+| 6 (E2, Rol C) | La cita del RAG aceptaba como respaldo una oración inyectada | Prueba adversarial del art. 55 | Verificación contra el texto saneado (R-02) |
+| 7 (E2, Rol C) | Bloqueo intermitente de consultas por el delimitador aleatorio | Skill `validacion-rag` (V4), 8 de 100 | Delimitador solo con letras y prueba de regresión (R-04) |
+| 8 (E2, Rol C) | El auditor de arquitectura daba "OK" sin auditar `adapters/` | Revisión del conteo tras el renombre | Alias de capas (R-07) |
 
 Las salidas reales están en `docs/specs/evidencia/`.
 

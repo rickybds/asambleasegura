@@ -1,0 +1,52 @@
+# Informe de revisión humana · Rol C (Conocimiento Normativo, IA y skills)
+
+**Responsable:** Ricardo Santamaría · **Asistente de IA:** Claude Code (modelo Claude Opus 5.5, Anthropic), sesión del 8 de diciembre de 2026 (hora Colombia) · **Rama local:** `rol-c/conocimiento-normativo`
+
+Este informe distingue tres cosas que **no deben mezclarse**:
+
+- **[IA]**: error cometido por la IA y detectado y corregido por la propia IA (autorrevisión, una prueba o una skill). Que la IA se corrija sola no equivale a una revisión humana.
+- **[HUMANO]**: revisión o decisión real de Ricardo sobre el código.
+- **[PENDIENTE]**: decisiones que la IA tomó de forma provisional y que Ricardo (o el integrante dueño del tema) todavía debe validar. **Hasta que se marquen como revisadas, no hay revisión humana del código de este rol.**
+
+## 1. Errores e inventos de la IA y su corrección
+
+| # | Qué generó la IA | Error | Cómo se detectó | Corrección | Evidencia |
+|---|---|---|---|---|---|
+| R-01 | Patrón de nombres de `application/privacidad.py` | Con `re.IGNORECASE`, frases legales como "propietario que emite" se tomaban como nombre de persona; eso habría bloqueado las consultas sobre la ley | [IA] autorrevisión antes de ejecutar | El tratamiento ("señora", "propietario"...) ignora mayúsculas, pero el nombre exige mayúscula inicial | `test_no_marca_el_texto_legal_como_dato_personal` |
+| R-02 | Verificación de citas del RAG y de la extracción | La cita se comparaba con el texto **original**, así que la oración maliciosa del art. 55 servía como "respaldo" de una respuesta del 10 % | [IA] al escribir la prueba de inyección | La cita se verifica contra el texto **saneado** | `test_respuesta_obediente_a_inyeccion_se_rechaza_aunque_la_instruccion_llegue`; mutación M3 |
+| R-03 | Modo degradado de la consulta | Usaba la "primera oración" del artículo, que era el encabezado ("ARTÍCULO 55"): era muy corta para ser una cita válida y podía ser la oración inyectada | [IA] autorrevisión | Se elige la primera oración de 40 caracteres o más que no tenga forma de instrucción | `test_fallo_del_proveedor_degrada_en_menos_de_2_segundos` |
+| R-04 | Delimitador aleatorio de fuentes (`token_hex`) | **Defecto real e intermitente:** el delimitador hexadecimal a veces contenía 7 o más dígitos seguidos, la guardia de privacidad lo tomaba por una cédula y bloqueaba la consulta (8 de 100 ejecuciones) | [IA] skill `validacion-rag`, V4 | Delimitador solo con letras y prueba de regresión, que falla con el código anterior | `docs/specs/rol-c/evidencia/skill-validacion-rag.txt` |
+| R-05 | Detector independiente de la skill `validacion-rag` | Falso positivo: tomaba la fecha de un identificador interno (`…2026-12-08#art-39`) como dato personal | [IA] primera ejecución de la skill | Patrones de documento y celular con límites de palabra | ídem |
+| R-06 | `audit_hexagonal.py` | Reportaba dos veces cada import `from x import y` (8 errores para 5 violaciones) | [IA] ejecución sobre el ejemplo plantado | Deduplicación por archivo, línea y regla | `evidencia/skill-auditoria-hexagonal.txt` |
+| R-07 | `audit_hexagonal.py`, después del renombre a `adapters/` | **Falso "OK" silencioso:** la carpeta `adapters/` no se reconocía como capa, así que la aplicación podía importar adaptadores sin que se detectara | [IA] al revisar el conteo de archivos tras el renombre | Alias de capas, contador "en capas" y violación de ejemplo dominio → `adapters/llm` | ídem (violación plantada en una copia del código real: detectada) |
+| R-08 | Endpoint `POST /reglamentos/extracciones` | Aceptaba cualquier ruta del sistema de archivos (lectura arbitraria, *path traversal*) | [IA] autorrevisión de seguridad | Solo se aceptan archivos dentro de `ASAMBLEA_CORPUS_DIR` | `test_no_permite_leer_archivos_fuera_del_corpus` |
+| R-09 | `cli.py` | Expresión sin sentido (`"simulado" in ""`) para rotular la salida como simulada | [IA] autorrevisión | Rótulo derivado del nombre del modelo | `evidencia/demo-cli-simulada.txt` |
+| R-10 | Pruebas | La primera ejecución falló al recolectarlas (imports relativos sin `__init__.py`) | [IA] primera ejecución de `pytest` | Paquetes de prueba | — |
+| R-11 | Estructura de carpetas | La IA usó `infrastructure/` sin conocer la guía del equipo, que pide `adapters/llm` y `adapters/rag` | [IA] al revisar la guía de reparto del equipo | Renombre a `adapters/` y nueva ejecución de todas las pruebas y skills | commit de la rama |
+
+**Comprobación de que las pruebas no son engañosas:** se desactivó, una por una, cada garantía (siete mutaciones) y la suite falló en todos los casos (`evidencia/mutaciones-pruebas.txt`). No se modificó ninguna prueba para que pasara.
+
+## 2. Decisiones pendientes de revisión humana
+
+Marca cada casilla cuando la hayas revisado y escribe tu decisión.
+
+- [ ] **P-01 · Extracto de la Ley 675** (`corpus/ley_675_2001_extracto.md`): la IA lo copió del sitio oficial de la Secretaría del Senado. Cotéjalo con la fuente: el texto legal no se debe aceptar sin una verificación humana.
+- [ ] **P-02 · Interpretación de NFR-06:** degradar en 2 s o menos se cumple cuando el proveedor falla rápido (error) o cuando el circuito está abierto. Una primera llamada que se cuelga espera hasta el timeout (7 s por defecto, para respetar NFR-03). ¿Se acepta esta lectura o se baja el timeout a 1,5 s a costa de más degradaciones?
+- [ ] **P-03 · Umbral de similitud 0,18 y k = 4:** la IA los calibró con muy pocas preguntas. Falta un conjunto de evaluación.
+- [ ] **P-04 · Embeddings locales por hashing** en lugar de un modelo de embeddings (Gemini u otro): son reproducibles y no envían datos, pero su calidad semántica es baja.
+- [ ] **P-05 · Proveedor LLM (ADR-1):** el adaptador de Gemini está escrito, pero **nunca se ejecutó contra el servicio real**. La decisión la toma el equipo con Sebastián.
+- [ ] **P-06 · Ubicación de carpetas:** el código está en `src/asambleasegura/conocimiento_normativo/{domain,application,adapters}`, organizado por contexto. La guía menciona `src/asambleasegura/adapters/llm`. Hay que acordarlo con Sebastián antes del merge.
+- [ ] **P-07 · Esquema SQL provisional** (`adapters/rag/sql/001_conocimiento_normativo.sql`): debe integrarlo o reemplazarlo Laura.
+- [ ] **P-08 · Contrato `ReglaAplicable` v1** (`application/lenguaje_publicado.py`): debe validarlo Sebastián para el motor determinista.
+- [ ] **P-09 · Limitación de privacidad:** un nombre sin tratamiento ("Carlos Andrés Mejía pregunta…") y que no esté en la lista de Copropiedad **no se detecta** (prueba `test_limitacion_conocida_…`). ¿Se acepta para el prototipo o se bloquea todo nombre propio?
+- [ ] **P-10 · Respuesta incompleta del RAG:** a la pregunta por la antelación de la convocatoria, la demo respondió con el reglamento (20 días) y no con la ley (15 días). La respuesta está fundamentada, pero es parcial. ¿Debe el RAG mostrar siempre la ley y el reglamento cuando ambos aplican?
+- [ ] **P-11 · Reglamento ficticio** (`corpus/reglamento_ficticio_…`): confirma que sirve como dato de prueba.
+- [ ] **P-12 · Revisión del diff completo** de la rama antes de hacer push y abrir el PR (regla del equipo: quien escribe el PR no lo aprueba).
+
+## 3. Revisiones humanas efectivamente realizadas
+
+| Fecha (COT) | Quién | Qué revisó o decidió |
+|---|---|---|
+| — | — | Aún no hay revisiones humanas del código registradas |
+
+*Las decisiones de la sección 2 están pendientes.*
