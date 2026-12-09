@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import math
+import threading
 from typing import Sequence
 
+from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
 from asambleasegura.ports.conocimiento_normativo import FragmentoRecuperado
 from asambleasegura.domain.conocimiento_normativo.modelos import DocumentoNormativo, EstadoRegla, Fragmento, ReglaPropia
 
@@ -19,6 +21,7 @@ class ConocimientoEnMemoria:
     def __init__(self) -> None:
         self.documentos: dict[str, DocumentoNormativo] = {}
         self._fragmentos: dict[str, tuple[Fragmento, list[float]]] = {}
+        self._candado = threading.Lock()
 
     def guardar_documento(self, documento: DocumentoNormativo) -> None:
         self.documentos.setdefault(f"{documento.clave}@{documento.version}", documento)
@@ -31,12 +34,30 @@ class ConocimientoEnMemoria:
         for f, v in zip(fragmentos, vectores, strict=True):
             self._fragmentos.setdefault(f.id, (f, list(v)))  # versiones inmutables
 
-    def buscar_similares(self, vector, k, copropiedad_id):
+    def registrar_version(self, documento, fragmentos, vectores) -> bool:
+        with self._candado:
+            previa = self.huella_registrada(documento.clave, documento.version)
+            if previa is not None:
+                if previa != documento.huella:
+                    raise VersionDocumentoModificada(
+                        f"{documento.clave}@{documento.version} ya existe con otro texto; publique una versión nueva."
+                    )
+                return False
+            self.guardar_documento(documento)
+            self.guardar_fragmentos(fragmentos, vectores)
+            return True
+
+    def buscar_similares(self, vector, k, copropiedad_id, solo_copropiedad=False):
+        def admitido(f):
+            if solo_copropiedad:
+                return f.copropiedad_id is not None and f.copropiedad_id == copropiedad_id
+            # La ley aplica a todas; un reglamento solo a su copropiedad.
+            return f.copropiedad_id is None or f.copropiedad_id == copropiedad_id
+
         candidatos = [
             FragmentoRecuperado(f, coseno(vector, v))
             for f, v in self._fragmentos.values()
-            # La ley aplica a todas; un reglamento solo a su copropiedad.
-            if f.copropiedad_id is None or f.copropiedad_id == copropiedad_id
+            if admitido(f)
         ]
         return sorted(candidatos, key=lambda r: r.puntaje, reverse=True)[:k]
 

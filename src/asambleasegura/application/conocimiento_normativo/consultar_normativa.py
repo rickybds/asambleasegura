@@ -126,7 +126,7 @@ class ConsultarNormativa:
                if r.fragmento.copropiedad_id is None and r.puntaje >= minimo]
         propio: list[FragmentoRecuperado] = []
         if copropiedad_id:
-            propio = [r for r in self._repo.buscar_similares(vector, self._cfg.k, copropiedad_id)
+            propio = [r for r in self._repo.buscar_similares(vector, self._cfg.k, copropiedad_id, solo_copropiedad=True)
                       if r.fragmento.copropiedad_id == copropiedad_id and r.puntaje >= minimo]
         elegidos = ley[:1] + propio[:1]
         resto = sorted(ley[1:] + propio[1:], key=lambda r: r.puntaje, reverse=True)

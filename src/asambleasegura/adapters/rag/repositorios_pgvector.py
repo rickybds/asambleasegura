@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Sequence
 
+from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
 from asambleasegura.ports.conocimiento_normativo import FragmentoRecuperado
 from asambleasegura.domain.conocimiento_normativo.modelos import (
     Cita,
@@ -74,13 +75,55 @@ class PostgresConocimiento:
                 )
         self._c.commit()
 
-    def buscar_similares(self, vector, k, copropiedad_id):
+    def registrar_version(self, d: DocumentoNormativo, fragmentos, vectores) -> bool:
+        """Una sola transacción con candado consultivo por (documento, versión): la comparación
+        de huella y la escritura de cabecera y fragmentos no pueden intercalarse."""
+        try:
+            with self._c.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"{d.clave}@{d.version}",))
+                cur.execute(
+                    "SELECT huella_sha256 FROM conocimiento.documento_normativo WHERE id = %s AND version = %s",
+                    (d.clave, d.version),
+                )
+                fila = cur.fetchone()
+                if fila is not None:
+                    if fila[0] != d.huella:
+                        raise VersionDocumentoModificada(
+                            f"{d.clave}@{d.version} ya existe con otro texto; publique una versión nueva."
+                        )
+                    self._c.commit()
+                    return False
+                cur.execute(
+                    """INSERT INTO conocimiento.documento_normativo
+                       (id, version, tipo, titulo, huella_sha256, fuente, fecha_consulta, copropiedad_id, texto)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (d.clave, d.version, d.tipo.value, d.titulo, d.huella, d.fuente, d.fecha_consulta,
+                     d.copropiedad_id, d.texto),
+                )
+                for f, v in zip(fragmentos, vectores, strict=True):
+                    cur.execute(
+                        """INSERT INTO conocimiento.fragmento_normativo
+                           (id, documento_id, version_documento, documento_titulo, tipo, huella_documento,
+                            articulo, copropiedad_id, texto, embedding)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::vector)""",
+                        (f.id, f.documento_id, f.version_documento, f.documento_titulo, f.tipo.value,
+                         f.huella_documento, f.articulo, f.copropiedad_id, f.texto, _vec(v)),
+                    )
+            self._c.commit()
+            return True
+        except BaseException:
+            self._c.rollback()
+            raise
+
+    def buscar_similares(self, vector, k, copropiedad_id, solo_copropiedad=False):
+        filtro = ("copropiedad_id = %s" if solo_copropiedad
+                  else "(copropiedad_id IS NULL OR copropiedad_id = %s)")
         with self._c.cursor() as cur:
             cur.execute(
-                """SELECT id, documento_id, documento_titulo, tipo, version_documento, huella_documento,
+                f"""SELECT id, documento_id, documento_titulo, tipo, version_documento, huella_documento,
                           articulo, texto, copropiedad_id, 1 - (embedding <=> %s::vector) AS similitud
                    FROM conocimiento.fragmento_normativo
-                   WHERE copropiedad_id IS NULL OR copropiedad_id = %s
+                   WHERE {filtro}
                    ORDER BY embedding <=> %s::vector
                    LIMIT %s""",
                 (_vec(vector), copropiedad_id, _vec(vector), k),

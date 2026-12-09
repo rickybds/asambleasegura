@@ -80,9 +80,21 @@ class RepositorioConocimiento(Protocol):
         self, fragmentos: Sequence[Fragmento], vectores: Sequence[Sequence[float]]
     ) -> None: ...
 
+    def registrar_version(
+        self, documento: DocumentoNormativo, fragmentos: Sequence[Fragmento],
+        vectores: Sequence[Sequence[float]],
+    ) -> bool:
+        """Registra documento y fragmentos de forma ATÓMICA. Devuelve False si esa versión ya
+        existía con el mismo texto; lanza VersionDocumentoModificada si existía con otro."""
+        ...
+
     def buscar_similares(
-        self, vector: Sequence[float], k: int, copropiedad_id: str | None
-    ) -> list[FragmentoRecuperado]: ...
+        self, vector: Sequence[float], k: int, copropiedad_id: str | None,
+        solo_copropiedad: bool = False,
+    ) -> list[FragmentoRecuperado]:
+        """Con copropiedad_id=None devuelve solo la ley; con solo_copropiedad=True, solo el
+        reglamento de esa copropiedad. El filtro se aplica ANTES del límite k."""
+        ...
 
     def obtener_fragmento(self, fragmento_id: str) -> Fragmento | None: ...
 

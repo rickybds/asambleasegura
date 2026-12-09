@@ -262,3 +262,19 @@ def test_config_entregada_primera_llamada_colgada_espera_el_timeout_y_luego_el_c
         assert r.degradada
     assert 6.5 < duraciones[0] < 7.5 and 6.5 < duraciones[1] < 7.5  # dos fallos abren el circuito
     assert duraciones[2] < 2.0
+
+
+def test_el_filtro_de_fuente_se_aplica_antes_del_limite(repo_conocimiento, embeddings, guardia):
+    """Aunque la ley ocupe todo el top-k mezclado, el artículo pertinente del reglamento se recupera."""
+    from asambleasegura.application.conocimiento_normativo.indexar_documento import IndexarDocumentoNormativo
+    from asambleasegura.domain.conocimiento_normativo.modelos import DocumentoNormativo, TipoDocumento
+    indexar = IndexarDocumentoNormativo(repo_conocimiento, embeddings, guardia)
+    ley = "\n\n".join(f"ARTÍCULO {i}. CONVOCATORIA. La convocatoria de la asamblea ordinaria se hará con antelación." for i in range(1, 9))
+    indexar.ejecutar(DocumentoNormativo("ley", TipoDocumento.LEY, "Ley de prueba", "v1", ley, "prueba", ""))
+    indexar.ejecutar(DocumentoNormativo("reg", TipoDocumento.REGLAMENTO, "Reglamento", "v1",
+                                        "ARTÍCULO 7. PLAZOS. La asamblea fija plazos.", "prueba", "", "conjunto-x"))
+    vector = embeddings.embeber(["convocatoria de la asamblea ordinaria con antelación"])[0]
+    mezclados = repo_conocimiento.buscar_similares(vector, 4, "conjunto-x")
+    assert all(r.fragmento.copropiedad_id is None for r in mezclados)  # la ley llena el top-k
+    propios = repo_conocimiento.buscar_similares(vector, 4, "conjunto-x", solo_copropiedad=True)
+    assert [r.fragmento.copropiedad_id for r in propios] == ["conjunto-x"]

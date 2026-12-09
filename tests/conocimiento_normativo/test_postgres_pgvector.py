@@ -106,3 +106,39 @@ def test_postgres_conserva_la_revision_al_reextraer_y_no_reescribe_versiones(
     assert [r.regla_id for r in conjunto.reglas] == [regla_60.id]
     with pytest.raises(VersionDocumentoModificada):
         indexar.ejecutar(replace(reglamento, texto=reglamento.texto.replace("sesenta", "cincuenta")))
+
+
+def test_postgres_dos_cargas_simultaneas_de_la_misma_version_no_se_mezclan(conexion, reglamento, embeddings, guardia):
+    """Carrera de inmutabilidad: dos conexiones cargan la misma versión con textos distintos a la vez."""
+    import threading
+    from dataclasses import replace
+
+    import psycopg
+
+    from asambleasegura.adapters.rag.repositorios_pgvector import PostgresConocimiento
+    from asambleasegura.domain.conocimiento_normativo.errores import VersionDocumentoModificada
+
+    variantes = [reglamento, replace(reglamento, texto=reglamento.texto.replace("sesenta", "cincuenta"))]
+    barrera, resultados = threading.Barrier(2), []
+
+    def cargar(doc):
+        with psycopg.connect(URL) as c:
+            indexar = IndexarDocumentoNormativo(PostgresConocimiento(c), embeddings, guardia)
+            barrera.wait()
+            try:
+                indexar.ejecutar(doc)
+                resultados.append(("ok", doc.huella))
+            except VersionDocumentoModificada:
+                resultados.append(("rechazada", doc.huella))
+
+    hilos = [threading.Thread(target=cargar, args=(d,)) for d in variantes]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join()
+    assert sorted(r[0] for r in resultados) == ["ok", "rechazada"]
+    ganadora = next(h for estado, h in resultados if estado == "ok")
+    with conexion.cursor() as cur:
+        cur.execute("SELECT DISTINCT huella_documento FROM conocimiento.fragmento_normativo WHERE copropiedad_id = %s",
+                    (reglamento.copropiedad_id,))
+        assert [f[0] for f in cur.fetchall()] == [ganadora]
