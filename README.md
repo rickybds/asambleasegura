@@ -34,6 +34,19 @@ skills/
   rtm-auditoria/                skill 2 (SKILL.md + audit_rtm.py)
 ```
 
+## Cambios del Entregable 2 — Datos y API (Laura Cetina)
+
+Rama `entregable-2`. Aporte de **Laura Cetina** a la capa de datos y al contrato de la API (código generado con IA y revisado):
+
+- **Modelo de datos** (`src/asambleasegura/adapters/db/models.py`): modelos SQLAlchemy 2.x de los cuatro agregados (Copropiedad, Reglamento versionado, Asamblea, Auditoría de validez) sobre PostgreSQL 16 + pgvector, con los invariantes del dominio (coeficientes suman 100 % ± 0,01, umbral ≤ 70 %, cita obligatoria, inmutabilidad de la auditoría emitida).
+- **Migración inicial** (`src/asambleasegura/adapters/db/alembic/versions/0001_inicial.py`): esquema y triggers de las invariantes que no caben en un `CHECK` de fila.
+- **Contratos de la API REST** (`src/asambleasegura/adapters/api/schemas.py` y `routers/`): esquemas Pydantic y routers FastAPI de los 8 endpoints (RF-01..RF-10); los routers no acceden a la BD directamente (arquitectura hexagonal). OpenAPI exportado en `docs/entrega2/openapi.json`.
+- **Contratos de eventos de dominio** (`docs/specs/sdd/04-diseno-detallado.md`): `ReglamentoCargado`, `ReglaConfirmada`, `AuditoriaEmitida`.
+- **Diagramas** (`docs/specs/diagrams/`): entidad-relación (`er-modelo-datos`) y tres de secuencia (`seq-carga-reglas`, `seq-auditoria-completa`, `seq-consulta-rag`).
+- **Pruebas de contrato** (`tests/test_api_contratos.py`).
+
+> Cambios realizados por Laura Cetina.
+
 ## Verificar la consistencia (solo requiere Python 3)
 
 ```bash
