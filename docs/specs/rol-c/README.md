@@ -1,6 +1,6 @@
 # Rol C · Conocimiento Normativo (IA, RAG, adaptador LLM y skills)
 
-**Responsable:** Ricardo Santamaría · **Código generado al 100 % con IA** (Claude Code, Claude Opus 5.5) bajo supervisión de Ricardo · Estado: prototipo funcional, **pendiente de revisión humana** (ver `skills/revision-humana.md`).
+**Responsable:** Ricardo Santamaría · **Código generado al 100 % con IA** (Claude Code) bajo supervisión de Ricardo · Estado: prototipo funcional, **pendiente de revisión humana** (ver `skills/revision-humana.md`).
 
 ## 1. Qué hay
 

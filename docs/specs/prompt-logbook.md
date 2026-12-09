@@ -13,7 +13,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 1 | `skills/ddd-impacto-bdd/`: mide el impacto de un cambio de dominio en requisitos y escenarios |
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | Otras IA del equipo | **Pendiente:** cada integrante agrega aquí las que haya usado, con sus prompts |
-| IA del Rol C (Entrega 2) | **Claude Code** (modelo Claude Opus 5.5, Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-06 a E-10 |
+| IA del Rol C (Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-06 a E-10 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 

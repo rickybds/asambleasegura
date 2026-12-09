@@ -1,6 +1,6 @@
 # Informe de revisión humana · Rol C (Conocimiento Normativo, IA y skills)
 
-**Responsable:** Ricardo Santamaría · **Asistente de IA:** Claude Code (modelo Claude Opus 5.5, Anthropic), sesión del 8 de diciembre de 2026 (hora Colombia) · **Rama local:** `rol-c/conocimiento-normativo`
+**Responsable:** Ricardo Santamaría · **Asistente de IA:** Claude Code (Anthropic), sesión del 8 de diciembre de 2026 (hora Colombia) · **Rama local:** `rol-c/conocimiento-normativo`
 
 Este informe distingue tres cosas que **no deben mezclarse**:
 
@@ -29,9 +29,9 @@ Este informe distingue tres cosas que **no deben mezclarse**:
 
 ## 2. Decisiones pendientes de revisión humana
 
-Marca cada casilla cuando la hayas revisado y escribe tu decisión.
+Cada decisión se marca como revisada cuando el responsable registra su decisión.
 
-- [x] **P-01 · Extracto de la Ley 675** (`corpus/ley_675_2001_extracto.md`): la IA lo copió del sitio oficial de la Secretaría del Senado. Cotéjalo con la fuente: el texto legal no se debe aceptar sin una verificación humana. **Decisión [HUMANO]:** cotejado el art. 39 contra el sitio oficial de la Secretaría del Senado; el texto coincide literalmente, incluida la antelación de quince (15) días calendario. Los demás artículos del extracto siguen pendientes de cotejo.
+- [x] **P-01 · Extracto de la Ley 675** (`corpus/ley_675_2001_extracto.md`): la IA lo copió del sitio oficial de la Secretaría del Senado. El texto legal requiere cotejo humano contra la fuente antes de aceptarse. **Decisión [HUMANO]:** cotejado el art. 39 contra el sitio oficial de la Secretaría del Senado; el texto coincide literalmente, incluida la antelación de quince (15) días calendario. Los demás artículos del extracto siguen pendientes de cotejo.
 - [x] **P-02 · Interpretación de NFR-06:** degradar en 2 s o menos se cumple cuando el proveedor falla rápido (error) o cuando el circuito está abierto. Una primera llamada que se cuelga espera hasta el timeout (7 s por defecto, para respetar NFR-03). ¿Se acepta esta lectura o se baja el timeout a 1,5 s a costa de más degradaciones? (registrada como A-06 en `docs/specs/hallazgos.md`) **Decisión [HUMANO]:** se mantiene el timeout de 7 s (opción A). La diferencia con NFR-06 se documenta como limitación en la sección 6 y en A-06.
 - [ ] **P-03 · Umbral de similitud 0,18 y k = 4:** la IA los calibró con muy pocas preguntas. Falta un conjunto de evaluación.
 - [ ] **P-04 · Embeddings locales por hashing** en lugar de un modelo de embeddings (Gemini u otro): son reproducibles y no envían datos, pero su calidad semántica es baja.
@@ -41,7 +41,7 @@ Marca cada casilla cuando la hayas revisado y escribe tu decisión.
 - [ ] **P-08 · Contrato `ReglaAplicable` v1** (`application/lenguaje_publicado.py`): debe validarlo Sebastián para el motor determinista.
 - [x] **P-09 · Limitación de privacidad:** un nombre sin tratamiento ("Carlos Andrés Mejía pregunta…") y que no esté en la lista de Copropiedad **no se detecta** (prueba `test_limitacion_conocida_…`). ¿Se acepta para el prototipo o se bloquea todo nombre propio? (A-07) **Decisión [HUMANO]:** se acepta para el prototipo y se documenta como limitación conocida (A-07).
 - [ ] **P-10 · Respuesta incompleta del RAG:** a la pregunta por la antelación de la convocatoria, la demo respondió con el reglamento (20 días) y no con la ley (15 días). La respuesta está fundamentada, pero es parcial. ¿Debe el RAG mostrar siempre la ley y el reglamento cuando ambos aplican? (A-08)
-- [ ] **P-11 · Reglamento ficticio** (`corpus/reglamento_ficticio_…`): confirma que sirve como dato de prueba.
+- [ ] **P-11 · Reglamento ficticio** (`corpus/reglamento_ficticio_…`): validar que sirve como dato de prueba.
 - [ ] **P-12 · Revisión del diff completo** de la rama antes de hacer push y abrir el PR (regla del equipo: quien escribe el PR no lo aprueba).
 
 ## 3. Revisiones humanas efectivamente realizadas

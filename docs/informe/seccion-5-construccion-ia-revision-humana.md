@@ -4,7 +4,7 @@
 
 ### 5.1 Evidencia de que el código fue generado por IA
 
-Todo el código y la configuración del Rol C los generó **Claude Code** (modelo Claude Opus 5.5) en una sola sesión supervisada el 8 de diciembre de 2026. El integrante no editó a mano ningún archivo de `src/`, `tests/` ni `skills/`. La supervisión consistió en dar el brief por fases, corregir el contexto y autorizar las acciones sensibles, como hacer push. La trazabilidad está en:
+Todo el código y la configuración del Rol C los generó **Claude Code** (Anthropic) en una sola sesión supervisada el 8 de diciembre de 2026. El integrante no editó a mano ningún archivo de `src/`, `tests/` ni `skills/`. La supervisión consistió en dar el brief por fases, corregir el contexto y autorizar las acciones sensibles, como hacer push. La trazabilidad está en:
 
 - `docs/specs/prompt-logbook.md`, entradas E-06 a E-12: prompts, técnica, archivos, resultados, errores y prompts correctivos.
 - `skills/revision-humana.md`: tabla de errores de la IA (R-01 a R-12), separados entre los que la IA detectó y corrigió sola [IA] y las intervenciones humanas [HUMANO], más la lista de decisiones **pendientes** de revisión humana (P-01 a P-12).
