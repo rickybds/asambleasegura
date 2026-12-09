@@ -32,6 +32,7 @@ from pathlib import Path
 ALIAS_CAPAS = {
     "domain": "domain", "dominio": "domain",
     "application": "application", "aplicacion": "application",
+    "ports": "application", "puertos": "application",
     "infrastructure": "infrastructure", "infra": "infrastructure", "adapters": "infrastructure",
     "adaptadores": "infrastructure",
 }

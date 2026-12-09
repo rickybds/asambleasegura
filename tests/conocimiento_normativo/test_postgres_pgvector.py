@@ -10,13 +10,13 @@ import os
 
 import pytest
 
-from asambleasegura.conocimiento_normativo.application.consultar_normativa import ConsultarNormativa
-from asambleasegura.conocimiento_normativo.application.extraer_reglas import ExtraerReglasDelReglamento
-from asambleasegura.conocimiento_normativo.application.indexar_documento import IndexarDocumentoNormativo
-from asambleasegura.conocimiento_normativo.application.lenguaje_publicado import ConsultarReglasAplicables
-from asambleasegura.conocimiento_normativo.application.revisar_reglas import RevisarReglaPropia
-from asambleasegura.conocimiento_normativo.domain.modelos import EstadoRegla
-from asambleasegura.conocimiento_normativo.adapters.llm.simulados import LLMHeuristicoLocal
+from asambleasegura.application.conocimiento_normativo.consultar_normativa import ConsultarNormativa
+from asambleasegura.application.conocimiento_normativo.extraer_reglas import ExtraerReglasDelReglamento
+from asambleasegura.application.conocimiento_normativo.indexar_documento import IndexarDocumentoNormativo
+from asambleasegura.application.conocimiento_normativo.lenguaje_publicado import ConsultarReglasAplicables
+from asambleasegura.application.conocimiento_normativo.revisar_reglas import RevisarReglaPropia
+from asambleasegura.domain.conocimiento_normativo.modelos import EstadoRegla
+from asambleasegura.adapters.llm.fake_llm import LLMHeuristicoLocal
 
 from .conftest import COPROPIEDAD
 
@@ -27,7 +27,7 @@ pytestmark = [pytest.mark.postgres, pytest.mark.skipif(not URL, reason="requiere
 @pytest.fixture
 def conexion():
     psycopg = pytest.importorskip("psycopg")
-    from asambleasegura.conocimiento_normativo.adapters.rag.persistencia.postgres import aplicar_esquema
+    from asambleasegura.adapters.rag.repositorios_pgvector import aplicar_esquema
 
     c = psycopg.connect(URL)
     with c.cursor() as cur:
@@ -39,7 +39,7 @@ def conexion():
 
 
 def test_flujo_completo_en_postgres(conexion, ley, reglamento, embeddings, guardia, reloj):
-    from asambleasegura.conocimiento_normativo.adapters.rag.persistencia.postgres import (
+    from asambleasegura.adapters.rag.repositorios_pgvector import (
         PostgresConocimiento,
         PostgresReglas,
     )

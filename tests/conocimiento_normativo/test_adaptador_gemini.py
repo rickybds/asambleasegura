@@ -9,8 +9,8 @@ import os
 
 import pytest
 
-from asambleasegura.conocimiento_normativo.application.puertos import ErrorProveedorLLM, SolicitudLLM, TiempoAgotadoLLM
-from asambleasegura.conocimiento_normativo.adapters.llm.gemini import GeminiLLM
+from asambleasegura.ports.conocimiento_normativo import ErrorProveedorLLM, SolicitudLLM, TiempoAgotadoLLM
+from asambleasegura.adapters.llm.gemini import GeminiLLM
 
 
 @pytest.mark.simulado

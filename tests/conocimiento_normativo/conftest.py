@@ -14,10 +14,10 @@ _SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from asambleasegura.conocimiento_normativo.application.privacidad import GuardiaPrivacidad
-from asambleasegura.conocimiento_normativo.adapters.config import cargar_documento
-from asambleasegura.conocimiento_normativo.adapters.rag.embeddings.locales import EmbeddingsHash
-from asambleasegura.conocimiento_normativo.adapters.rag.persistencia.memoria import (
+from asambleasegura.application.conocimiento_normativo.privacidad import GuardiaPrivacidad
+from asambleasegura.adapters.composicion_conocimiento import cargar_documento
+from asambleasegura.adapters.rag.embeddings_locales import EmbeddingsHash
+from asambleasegura.adapters.rag.repositorios_memoria import (
     ConocimientoEnMemoria,
     EventosEnMemoria,
     ReglasEnMemoria,
@@ -75,7 +75,7 @@ def reloj():
 
 @pytest.fixture
 def base_indexada(ley, reglamento, repo_conocimiento, embeddings, guardia):
-    from asambleasegura.conocimiento_normativo.application.indexar_documento import (
+    from asambleasegura.application.conocimiento_normativo.indexar_documento import (
         IndexarDocumentoNormativo,
     )
 

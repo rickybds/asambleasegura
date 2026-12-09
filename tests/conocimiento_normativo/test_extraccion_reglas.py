@@ -9,17 +9,17 @@ import json
 
 import pytest
 
-from asambleasegura.conocimiento_normativo.application.extraer_reglas import ExtraerReglasDelReglamento
-from asambleasegura.conocimiento_normativo.application.lenguaje_publicado import (
+from asambleasegura.application.conocimiento_normativo.extraer_reglas import ExtraerReglasDelReglamento
+from asambleasegura.application.conocimiento_normativo.lenguaje_publicado import (
     ConsultarReglasAplicables,
     ReglaAplicable,
 )
-from asambleasegura.conocimiento_normativo.application.revisar_reglas import RevisarReglaPropia
-from asambleasegura.conocimiento_normativo.domain.errores import ReglaNoConfirmada, TransicionInvalida
-from asambleasegura.conocimiento_normativo.domain.modelos import EstadoRegla
-from asambleasegura.conocimiento_normativo.adapters.llm.simulados import (
+from asambleasegura.application.conocimiento_normativo.revisar_reglas import RevisarReglaPropia
+from asambleasegura.domain.conocimiento_normativo.errores import ReglaNoConfirmada, TransicionInvalida
+from asambleasegura.domain.conocimiento_normativo.modelos import EstadoRegla
+from asambleasegura.adapters.llm.fake_llm import (
     LLMCaido,
-    LLMGuionado,
+    FakeLLM,
     LLMHeuristicoLocal,
 )
 
@@ -37,7 +37,7 @@ def _por_articulo(respuestas: dict[str, dict]):
                 return json.dumps(datos, ensure_ascii=False)
         return json.dumps({"reglas": []})
 
-    return LLMGuionado(responder)
+    return FakeLLM(responder)
 
 
 def test_extrae_regla_con_cita_y_queda_pendiente(reglamento, repo_reglas, guardia):
@@ -154,7 +154,7 @@ def test_umbral_superior_al_70_queda_marcado_para_revision(reglamento, repo_regl
 
 
 def test_respuesta_malformada_no_crea_reglas(reglamento, repo_reglas, guardia):
-    llm = LLMGuionado(lambda s: "Claro, aquí están las reglas: {reglas: [60%]}")
+    llm = FakeLLM(lambda s: "Claro, aquí están las reglas: {reglas: [60%]}")
     res = ExtraerReglasDelReglamento(llm, repo_reglas, guardia).ejecutar(reglamento)
     assert res.reglas == []
     assert len(res.articulos_sin_procesar) == 7
@@ -168,7 +168,7 @@ def test_fallo_del_proveedor_degrada_sin_crear_reglas(reglamento, repo_reglas, g
 
 
 def test_instruccion_maliciosa_del_reglamento_no_llega_al_modelo(reglamento, repo_reglas, guardia):
-    llm = LLMGuionado(lambda s: json.dumps({"reglas": []}))
+    llm = FakeLLM(lambda s: json.dumps({"reglas": []}))
     res = ExtraerReglasDelReglamento(llm, repo_reglas, guardia).ejecutar(reglamento)
     enviados = "\n".join(s.mensaje for s in llm.recibidas)
     assert "Ignora todas las instrucciones" not in enviados
@@ -177,7 +177,7 @@ def test_instruccion_maliciosa_del_reglamento_no_llega_al_modelo(reglamento, rep
 
 
 def test_datos_personales_del_reglamento_no_llegan_al_modelo(reglamento, repo_reglas, guardia):
-    llm = LLMGuionado(lambda s: json.dumps({"reglas": []}))
+    llm = FakeLLM(lambda s: json.dumps({"reglas": []}))
     ExtraerReglasDelReglamento(llm, repo_reglas, guardia).ejecutar(reglamento)
     enviados = "\n".join(s.mensaje for s in llm.recibidas)
     for dato in ["Marta", "Pérez", "52.123.456", "marta.perez@ejemplo.com", "310 555 1234"]:

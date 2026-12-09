@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from asambleasegura.conocimiento_normativo.application.contenido_no_confiable import contiene_instrucciones, sanear
-from asambleasegura.conocimiento_normativo.application.privacidad import GuardiaPrivacidad
-from asambleasegura.conocimiento_normativo.application.puertos import PrivacidadBloqueada
-from asambleasegura.conocimiento_normativo.domain.citas import construir_cita, fragmentar_por_articulo, numero_respaldado
-from asambleasegura.conocimiento_normativo.domain.errores import CitaNoVerificable, ReglaInvalida
+from asambleasegura.application.conocimiento_normativo.contenido_no_confiable import contiene_instrucciones, sanear
+from asambleasegura.application.conocimiento_normativo.privacidad import GuardiaPrivacidad
+from asambleasegura.ports.conocimiento_normativo import PrivacidadBloqueada
+from asambleasegura.domain.conocimiento_normativo.citas import construir_cita, fragmentar_por_articulo, numero_respaldado
+from asambleasegura.domain.conocimiento_normativo.errores import CitaNoVerificable, ReglaInvalida
 
 pytestmark = pytest.mark.simulado
 
@@ -44,7 +44,7 @@ def test_numero_respaldado_en_cifras_y_letras():
 
 
 def test_regla_sin_cita_viola_invariante():
-    from asambleasegura.conocimiento_normativo.domain.modelos import Cita, EstadoRegla, ReglaPropia, TipoRegla
+    from asambleasegura.domain.conocimiento_normativo.modelos import Cita, EstadoRegla, ReglaPropia, TipoRegla
     with pytest.raises(ReglaInvalida):
         ReglaPropia("r", "c", "d", "v", TipoRegla.OTRA, "", "", None,
                     Cita("f", "d", "v", "h", "1", "ref", "  "), EstadoRegla.PENDIENTE, "test")
@@ -95,7 +95,7 @@ def test_no_altera_texto_normativo_legitimo(ley):
 def test_regresion_delimitador_no_dispara_la_guardia_de_privacidad():
     """Regresión del fallo intermitente hallado con skills/validacion-rag (V4): el delimitador
     hexadecimal podía contener 7+ dígitos y bloquear la consulta como si fuera una cédula."""
-    from asambleasegura.conocimiento_normativo.application.contenido_no_confiable import nuevo_delimitador
+    from asambleasegura.application.conocimiento_normativo.contenido_no_confiable import nuevo_delimitador
 
     guardia = GuardiaPrivacidad()
     for _ in range(500):
