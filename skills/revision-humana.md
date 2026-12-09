@@ -1,4 +1,4 @@
-# Informe de revisión humana · Rol C (Conocimiento Normativo, IA y skills)
+# Informe de revisión humana · Conocimiento Normativo, IA y skills
 
 **Responsable:** Ricardo Santamaría · **Asistente de IA:** Claude Code (Anthropic), sesión del 8 de diciembre de 2026 (hora Colombia) · **Rama local:** `rol-c/conocimiento-normativo`
 
@@ -59,3 +59,24 @@ Cada decisión se marca como revisada cuando el responsable registra su decisió
 | 2026-12-08 21:19 | Ricardo Santamaría | **P-09 · Alcance de la anonimización.** Se aceptó para el prototipo que un nombre propio sin tratamiento y fuera de la lista de propietarios no se detecte, frente a la alternativa de bloquear todo nombre propio (que rechazaría consultas válidas). Queda como limitación conocida. |
 
 *Las demás decisiones de la sección 2 siguen pendientes.*
+
+---
+
+## 4. Aportes de Calidad + DevOps + Integración (Juan David Gonzalez Munoz)
+
+Registro de errores de IA detectados al cablear Docker, composition root, BDD y k6.
+
+| # | Módulo / archivo | Qué generó la IA | Error / invento | Cómo se detectó | Corrección humana |
+|---|---|---|---|---|---|
+| RH-01 | `adapters/fakes/motor.py` | Motor determinista mínimo (quórum, mayorías, acta) | Primera versión de `fecha_limite_impugnacion` truncaba el día a 28 → `2027-06-28` en lugar de `2027-06-30` | Escenario BDD RF-08 (`acta_impugnacion.feature`) | Se reescribió el cálculo para conservar el día del mes destino |
+| RH-02 | `adapters/api/dependencies.py` | Composition root con fakes | Borrador inicial dejaba `NotImplementedError` y `docker compose up` no servía endpoints de negocio | Prueba manual `/copropiedades` | Se cablearon fakes por defecto con `USE_FAKE_USE_CASES=true` |
+| RH-03 | `tests/bdd/test_nfr_skip.py` | Intento de cargar `nfr.feature` con pytest-bdd | Sin step defs, la suite fallaba al recolectar | `pytest` collection | NFR se documentan/miden con k6; el test solo verifica que el feature exista y se omite |
+| RH-04 | `docker-compose.yml` | Servicio app + db pgvector | Sugerencia de secretos hardcodeados en README | Revisión de seguridad | Secretos solo en `.env` (gitignored); repo lleva `.env.example` sin claves reales |
+| RH-05 | BDD pasos compartidos | Step `el hallazgo cita "..."` duplicado entre features | Riesgo de colisión de step defs entre módulos BDD | Lectura de pytest-bdd docs + ejecución | Cada feature file tiene su propio módulo de steps; se evitaron `conftest` globales de steps |
+
+### Criterios transversales de revisión
+
+1. Todo hallazgo de auditoría lleva `cita` no vacía.
+2. `domain/` (cuando exista) no importa `adapters/`.
+3. Si el LLM cae, los endpoints deterministas responden (NFR-06).
+4. Ningún secreto real en git.

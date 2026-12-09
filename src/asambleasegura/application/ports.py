@@ -1,9 +1,10 @@
 """Puertos de entrada (interfaces de casos de uso) que consumen los routers.
 
-Cada puerto es un ``Protocol``: el Rol A implementa los casos de uso concretos
-(que a su vez hablan con los puertos de salida / repositorios), y el Rol D los
-inyecta vía las dependencias de FastAPI. Los routers tipan contra estos
-protocolos, de modo que la capa web no conoce ni el dominio concreto ni la BD.
+Cada puerto es un ``Protocol``: la capa de dominio implementa los casos de uso
+concretos (que a su vez hablan con los puertos de salida / repositorios), y el
+composition root los inyecta vía las dependencias de FastAPI. Los routers tipan
+contra estos protocolos, de modo que la capa web no conoce ni el dominio
+concreto ni la BD.
 
 Convención de errores: los métodos lanzan las excepciones de
 ``application.exceptions`` (``NoEncontrado``, ``ReglaDeDominioViolada``,

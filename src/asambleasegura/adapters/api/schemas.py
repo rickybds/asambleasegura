@@ -7,7 +7,7 @@ de dominio, solo validación de borde (tipos, rangos, formato).
 
 La única validación de negocio que se adelanta en el borde es la suma de
 coeficientes de ``CopropiedadIn`` (RF-01), para dar un 400 claro antes de llamar
-al caso de uso. El caso de uso del Rol A sigue siendo la autoridad sobre la
+al caso de uso. El caso de uso del dominio sigue siendo la autoridad sobre la
 invariante.
 """
 

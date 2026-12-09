@@ -1,13 +1,8 @@
-"""Puntos de inyección de dependencias para los routers.
+"""Composition root: cablea los puertos de aplicación.
 
-Cada función devuelve la implementación de un puerto de ``application.ports``.
-Aquí solo se declaran los *seams*: lanzan ``NotImplementedError`` a propósito.
-El Rol A provee los casos de uso concretos y el Rol D sobrescribe estas
-dependencias con ``app.dependency_overrides`` (o reemplazando estos cuerpos) al
-cablear la app con los repositorios reales.
-
-Así los routers tipan contra los puertos y no construyen nada: la BD y los
-adaptadores de salida quedan fuera de la capa web.
+Por defecto usa fakes en memoria + FakeLLM para que el prototipo levante sin el
+motor de dominio ni el RAG reales. Cuando existan implementaciones reales,
+sustituir el bloque de ``_USE_CASES`` o fijar ``USE_FAKE_USE_CASES=false``.
 """
 
 from __future__ import annotations
@@ -22,40 +17,65 @@ from ...application.ports import (
     RegistrarCopropiedad,
     ResponderConsulta,
 )
+from ..fakes import FakeLLM, InMemoryStore, build_fake_use_cases
+from .settings import get_settings
 
-_SIN_CABLEAR = (
-    "Caso de uso no cableado. El Rol D debe sobrescribir esta dependencia con "
-    "app.dependency_overrides (ver composition root)."
-)
+_STORE = InMemoryStore()
+_LLM = FakeLLM(caido=False)
+_USE_CASES = build_fake_use_cases(store=_STORE, llm=_LLM)
+
+
+def get_store() -> InMemoryStore:
+    return _STORE
+
+
+def get_llm() -> FakeLLM:
+    return _LLM
 
 
 def get_registrar_copropiedad() -> RegistrarCopropiedad:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["registrar_copropiedad"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_cargar_reglamento() -> CargarReglamento:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["cargar_reglamento"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_listar_reglas() -> ListarReglas:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["listar_reglas"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_confirmar_regla() -> ConfirmarRegla:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["confirmar_regla"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_crear_asamblea() -> CrearAsamblea:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["crear_asamblea"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_ejecutar_auditoria() -> EjecutarAuditoria:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["ejecutar_auditoria"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_obtener_informe_auditoria() -> ObtenerInformeAuditoria:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["obtener_informe"]
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_responder_consulta() -> ResponderConsulta:
-    raise NotImplementedError(_SIN_CABLEAR)
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["responder_consulta"]
+    raise NotImplementedError("Caso de uso real no cableado.")

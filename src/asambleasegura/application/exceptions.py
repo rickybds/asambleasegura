@@ -2,7 +2,7 @@
 
 Son independientes del transporte. El adaptador de API (``errors.py``) los
 traduce a códigos HTTP: ``NoEncontrado`` → 404, ``ReglaDeDominioViolada`` → 400,
-``Conflicto`` → 409. Los casos de uso del Rol A lanzan estas excepciones; los
+``Conflicto`` → 409. Los casos de uso del dominio lanzan estas excepciones; los
 routers no las construyen, solo las dejan propagar.
 """
 

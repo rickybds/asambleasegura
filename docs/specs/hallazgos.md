@@ -8,6 +8,8 @@
 | D-02 | Todo NFR con umbral numérico en su escenario | El escenario de NFR-08 no lo declaraba | `audit_rtm.py --check` | Se corrigió el escenario |
 | D-03 | RTM sincronizada con los escenarios | 19 requisitos desactualizados en la RTM inicial | `audit_rtm.py --check` | `--regen` |
 | D-04 | Acceso al texto oficial de la ley | La página de la Secretaría del Senado agotó el tiempo de espera | Error de la consulta | Se usó un espejo no oficial y se declaró el riesgo |
+| D-05 | Fecha límite de impugnación = asamblea + 2 meses | El fake truncaba el día a 28 | BDD RF-08 | Corregido en `adapters/fakes/motor.py` |
+| D-06 | Prototipo usable sin dominio ni RAG reales | Los seams lanzaban `NotImplementedError` | Arranque Docker / integración | Composition root con fakes; reemplazables al merge del dominio y del RAG |
 
 ## 2. Ambigüedades en prompts y especificaciones
 

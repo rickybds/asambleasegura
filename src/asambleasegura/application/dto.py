@@ -1,7 +1,7 @@
 """DTOs (comandos y resultados) que cruzan el borde router → caso de uso.
 
 Son ``dataclasses`` inmutables, sin dependencia de FastAPI ni de SQLAlchemy, de
-modo que los casos de uso del Rol A puedan recibirlos y devolverlos sin conocer
+modo que los casos de uso del dominio puedan recibirlos y devolverlos sin conocer
 la capa web. Los routers mapean Pydantic ↔ estos DTOs; nunca pasan modelos ORM.
 
 Los importes monetarios/porcentuales se expresan con ``Decimal`` para no perder
@@ -89,7 +89,7 @@ class CopropiedadCreada:
 @dataclass(frozen=True, slots=True)
 class CargarReglamentoCmd:
     copropiedad_id: UUID
-    # Texto del reglamento o referencia a un objeto ya almacenado (según Rol C).
+    # Texto del reglamento o referencia a un objeto ya almacenado (según IA/RAG).
     contenido: str
     nombre_archivo: str | None = None
 
