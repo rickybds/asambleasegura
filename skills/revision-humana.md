@@ -36,7 +36,7 @@ Marca cada casilla cuando la hayas revisado y escribe tu decisión.
 - [ ] **P-03 · Umbral de similitud 0,18 y k = 4:** la IA los calibró con muy pocas preguntas. Falta un conjunto de evaluación.
 - [ ] **P-04 · Embeddings locales por hashing** en lugar de un modelo de embeddings (Gemini u otro): son reproducibles y no envían datos, pero su calidad semántica es baja.
 - [ ] **P-05 · Proveedor LLM (ADR-1):** el adaptador de Gemini está escrito, pero **nunca se ejecutó contra el servicio real**. La decisión la toma el equipo con Sebastián.
-- [ ] **P-06 · Ubicación de carpetas:** el código está en `src/asambleasegura/conocimiento_normativo/{domain,application,adapters}`, organizado por contexto. La guía menciona `src/asambleasegura/adapters/llm`. Hay que acordarlo con Sebastián antes del merge.
+- [ ] **P-06 · Ubicación de carpetas:** el código ya sigue la estructura por capas de la guía (`domain/`, `ports/`, `application/`, `adapters/llm`, `adapters/rag`), con la subcarpeta `conocimiento_normativo` (R-12). Falta que Sebastián confirme que la subcarpeta le sirve antes del merge.
 - [ ] **P-07 · Esquema SQL provisional** (`adapters/rag/sql/001_conocimiento_normativo.sql`): debe integrarlo o reemplazarlo Laura.
 - [ ] **P-08 · Contrato `ReglaAplicable` v1** (`application/lenguaje_publicado.py`): debe validarlo Sebastián para el motor determinista.
 - [ ] **P-09 · Limitación de privacidad:** un nombre sin tratamiento ("Carlos Andrés Mejía pregunta…") y que no esté en la lista de Copropiedad **no se detecta** (prueba `test_limitacion_conocida_…`). ¿Se acepta para el prototipo o se bloquea todo nombre propio? (A-07)
