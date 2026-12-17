@@ -30,7 +30,7 @@ def _transporte_http(url: str, cabeceras: dict, cuerpo: dict, timeout: float) ->
         url, data=json.dumps(cuerpo).encode("utf-8"), headers=cabeceras, method="POST"
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310 - URL validada arriba
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
             return json.loads(resp.read().decode("utf-8"))
     except TimeoutError as exc:
         raise TiempoAgotadoLLM("timeout de red con Gemini") from exc
