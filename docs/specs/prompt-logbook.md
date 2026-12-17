@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz.
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-24 (Entrega 3, seguridad):** Ricardo Santamaría.
 
 ## 1. Herramientas y configuración
 
@@ -14,6 +14,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | IA (Ricardo, Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-12 a E-17 |
 | IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 a E-20 |
+| IA (Ricardo, Entrega 3) | **Claude Code** (Anthropic), con ejecución local de pytest, bandit, pip-audit y gitleaks. Entradas E-21 a E-24 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -40,6 +41,10 @@ Resumen de técnicas por entrada:
 | E-15 | Spec-Driven Prompting | Ricardo Santamaría |
 | E-16 | Spec-Driven Prompting (auditoría contra la guía del equipo) + verificación por mutaciones | Ricardo Santamaría |
 | E-17 | Revisión de código guiada por hallazgos + pruebas de regresión | Ricardo Santamaría |
+| E-21 | Role Prompting (analista de seguridad) + Grounding en el código + STRIDE/OWASP | Ricardo Santamaría |
+| E-22 | Generación adversarial de pruebas (test-first, «deben fallar antes») | Ricardo Santamaría |
+| E-23 | Tool Use (bandit, pip-audit, gitleaks) + remediación guiada por hallazgos | Ricardo Santamaría |
+| E-24 | Constraint-Based Prompting (remediación mínima sin romper contratos) | Ricardo Santamaría |
 
 ### E-01 · Elegir el problema
 - **Técnica:** *Tool Use / Grounding* + *Role Prompting con restricciones* — búsqueda web filtrada por la rúbrica (problema colombiano, sin solución pública equivalente), pidiendo que descarte las ideas que ya tienen competidores.
@@ -197,6 +202,38 @@ Resumen de técnicas por entrada:
 - **Respuesta:** `conocimiento_bridge.py`, composition root híbrido, markers/`TEST_DATABASE_URL`, job postgres en CI, k6 NFR-03 documentado, entradas en `revision-humana.md`.
 - **Qué falló / riesgo:** choque de DSN SQLAlchemy vs psycopg y dos `FakeLLM` distintos; se aisló con env dedicada y bridge.
 - **Cómo lo refiné:** BDD RF-02/09 ejercitan el bridge; motor sigue en fakes.
+
+### E-21 · Modelado de amenazas del prototipo (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** *Role Prompting* (analista de seguridad de aplicaciones) + *Grounding* obligatorio en el código: cada amenaza debe citar el archivo y la función donde aplica, sin ejemplos inventados.
+- **Prompt (síntesis técnica):** aplicar STRIDE a las fronteras API → aplicación → datos → LLM, clasificar con OWASP Top 10 2021 y OWASP LLM Top 10, y documentar al menos cuatro vectores (inyección SQL, IDOR entre copropiedades, secretos, dependencias alucinadas), partiendo de los hallazgos ya registrados R-02 y R-08.
+- **Respuesta:** 8 vectores en `docs/specs/sdd/05-modelado-amenazas.md`, con diagrama de fronteras de confianza, severidad justificada, controles y supuestos.
+- **Qué falló:** la guía del equipo proponía buscar SQLi en endpoints con SQLAlchemy; al leer el código, la API principal aún usa almacenes en memoria y el único SQL ejecutado está en `adapters/rag/repositorios_pgvector.py`.
+- **Cómo lo refiné:** V1 se reenfocó en ese repositorio; se pidió verificar cada afirmación leyendo el código antes de escribirla y se agregó V8 (endpoint `/ops/llm/caos`), que apareció al revisar `app.py`.
+
+### E-22 · Pruebas negativas de seguridad (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** generación adversarial *test-first*: las pruebas se escriben contra el modelo de amenazas y se ejecutan sobre el código de la Entrega 2 **antes** de cualquier corrección; una prueba solo se cambia si la prueba misma está mal escrita.
+- **Prompt (síntesis técnica):** generar ≥ 15 pruebas pytest offline y deterministas en `tests/security/` que cubran SQLi (≥ 3), IDOR por UUID (≥ 3), parámetros manipulados, XSS e inyección de prompt, path traversal, secretos y dependencias; formalizar como regresión las protecciones existentes (R-02, R-08, R-15).
+- **Respuesta:** 27 pruebas con 50 casos; antes de las remediaciones fallaron 22 (`rol-c-e3-security-antes.txt`).
+- **Qué falló:** el detector estático de SQL marcó como inyección un `CheckConstraint` de DDL con una constante (`adapters/db/models.py`); era un falso positivo de la prueba (R-19).
+- **Cómo lo refiné:** el detector se limitó a sentencias DML/consultas; se documentó en la revisión humana.
+
+### E-23 · Análisis estático, de dependencias y de secretos (Entrega 3)
+- **Herramienta:** Claude Code ejecutando bandit 1.9.4, pip-audit 2.10.1 y gitleaks 8.30.1.
+- **Técnica:** *Tool Use* + remediación guiada por hallazgos: cada hallazgo se clasifica como explotable, patrón inseguro o falso positivo antes de corregirlo.
+- **Prompt (síntesis técnica):** correr bandit sobre `src/`, pip-audit sobre el *lockfile* exportado y gitleaks sobre el historial; guardar las salidas como evidencia y proponer una corrección para cada hallazgo, sin suprimirlo salvo que se justifique.
+- **Respuesta:** bandit, 5 hallazgos (B608 ×3, B324, B310); pip-audit, 0; gitleaks, 0.
+- **Qué falló:** los tres B608 interpolaban constantes, así que no eran explotables; suprimirlos habría sido lo fácil, pero dejaba el patrón inseguro.
+- **Cómo lo refiné:** se corrigió el patrón (SQL constante) en vez de suprimirlo; para B310 se agregó la validación real de la URL contra `URL_BASE` (https) y el `# nosec` documentado solo después. Tras las correcciones, bandit reporta 0.
+
+### E-24 · Remediaciones mínimas (Entrega 3)
+- **Herramienta:** Claude Code.
+- **Técnica:** *Constraint-Based Prompting*: corregir en la capa correcta (borde de la API o adaptador), sin cambiar contratos de respuesta, sin tocar el dominio ni los archivos de otros roles, y sin modificar pruebas existentes.
+- **Prompt (síntesis técnica):** implementar la autorización por copropiedad, la validación de borde (votos, tamaños, nombre de archivo, texto plano), las consultas SQL constantes, el token para el endpoint operativo y las cotas de dependencias; volver a ejecutar las pruebas de seguridad y la suite completa.
+- **Respuesta:** 50/50 pruebas de seguridad; suite completa con 167 pruebas que pasan y 7 omitidas; cobertura del 80 % al 83 %.
+- **Qué falló:** se usó la constante `HTTP_422_UNPROCESSABLE_ENTITY`, que Starlette ya marca como obsoleta; la autorización obligatoria por cabecera habría roto las pruebas de contrato existentes.
+- **Cómo lo refiné:** se usó el código 422 literal; la cabecera quedó opcional, con la limitación documentada en V2 (riesgo residual).
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 

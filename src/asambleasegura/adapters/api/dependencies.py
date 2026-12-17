@@ -6,6 +6,8 @@ defecto). Copropiedad, asamblea y auditoría siguen en fakes hasta el motor real
 
 from __future__ import annotations
 
+from uuid import UUID
+
 from ...application.ports import (
     CargarReglamento,
     ConfirmarRegla,
@@ -74,3 +76,18 @@ def get_responder_consulta() -> ResponderConsulta:
     bridge = get_conocimiento_bridge()
     bridge.asegurar_ley_corpus()
     return bridge.consultar
+
+
+def get_resolver_copropiedad_de_asamblea():
+    """V2/IDOR: devuelve la copropiedad dueña de una asamblea (None si no existe)."""
+
+    def resolver(asamblea_id: UUID) -> UUID | None:
+        asamblea = _STORE.asambleas.get(asamblea_id)
+        return asamblea.creada.copropiedad_id if asamblea else None
+
+    return resolver
+
+
+def get_resolver_copropiedad_de_regla():
+    """V2/IDOR: devuelve la copropiedad dueña de una regla extraída (None si no existe)."""
+    return get_conocimiento_bridge().copropiedad_de_regla

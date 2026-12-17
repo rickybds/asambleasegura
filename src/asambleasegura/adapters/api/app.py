@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
+import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException, status
 
 from .errors import registrar_manejadores
 from .logging_middleware import CorrelationIdMiddleware
@@ -52,8 +54,18 @@ def crear_app() -> FastAPI:
         return {"status": "ok", "version": settings.app_version}
 
     @app.post("/ops/llm/caos", tags=["ops"], include_in_schema=False)
-    def toggle_llm_caos(caido: bool = True) -> dict[str, bool]:
-        """Activa degradación NFR-06 en el LLM de conocimiento (y el fake del motor)."""
+    def toggle_llm_caos(
+        caido: bool = True,
+        x_ops_token: str | None = Header(default=None, alias="X-Ops-Token"),
+    ) -> dict[str, bool]:
+        """Activa degradación NFR-06 en el LLM de conocimiento (y el fake del motor).
+
+        V8: si ``ASAMBLEA_OPS_TOKEN`` está definido (despliegues compartidos), exige
+        la cabecera ``X-Ops-Token`` con ese valor; comparación en tiempo constante.
+        """
+        esperado = os.getenv("ASAMBLEA_OPS_TOKEN", "")
+        if esperado and not hmac.compare_digest(x_ops_token or "", esperado):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Token de operación inválido.")
         from .conocimiento_bridge import get_conocimiento_bridge
         from .dependencies import get_llm, get_store
 

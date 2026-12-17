@@ -155,3 +155,4 @@ FAILED tests/security/test_v4_payloads_texto_libre.py::test_xss_en_decision_de_v
 FAILED tests/security/test_v7_dependencias.py::test_dependencias_runtime_tienen_cota_superior
 FAILED tests/security/test_v7_dependencias.py::test_herramientas_de_seguridad_declaradas_en_dev
 FAILED tests/security/test_v8_endpoint_operativo.py::test_endpoint_de_caos_exige_token_si_esta_configurado
+RESUMEN: 28 passed, 22 failed (50 pruebas)

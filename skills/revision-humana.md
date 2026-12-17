@@ -81,3 +81,26 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 2. `domain/` (cuando exista) no importa `adapters/`.
 3. Si el LLM cae, los endpoints deterministas responden (NFR-06).
 4. Ningún secreto real en git.
+
+## 5. Entrega 3 · Seguridad del código generado (Ricardo Santamaría)
+
+**Asistente de IA:** Claude Code, sesión del 17 de diciembre de 2026 · **Rama:** `rol-c/seguridad-e3` · **Modelo de amenazas:** `docs/specs/sdd/05-modelado-amenazas.md` · **Antes/después:** `docs/specs/evidencia/rol-c-e3-seguridad-antes-despues.md`
+
+| # | Qué generó la IA (y cuándo) | Defecto, vulnerabilidad o prueba engañosa | Cómo se detectó | Corrección | Evidencia |
+|---|---|---|---|---|---|
+| R-19 | Detector estático de SQL dinámico en `tests/security/test_v1_inyeccion_sql.py` (E3) | **Prueba con falso positivo:** marcaba como inyección el `CheckConstraint` de DDL de `adapters/db/models.py`, que solo interpola una constante | [IA] revisión del fallo antes de dar por buena la «vulnerabilidad» | El detector solo considera sentencias DML/consultas | `rol-c-e3-security-antes.txt` |
+| R-20 | Routers de la API (E2) | **IDOR:** ninguna operación comprobaba a qué copropiedad pertenece el recurso; con el UUID de otra copropiedad se leían sus reglas e informes, se cambiaba su reglamento y se confirmaban sus reglas. Las pruebas de E2 nunca usaban dos copropiedades a la vez (prueba engañosa por omisión) | [IA] pruebas negativas S-05 a S-10 (fallaron 6) | `adapters/api/autorizacion.py` + chequeo en los 6 endpoints | S-05…S-11 |
+| R-21 | `adapters/rag/repositorios_pgvector.py` (E2) | SQL armado con f-strings y concatenación (bandit B608 ×3); hoy no es explotable, pero es un patrón inseguro | [IA] bandit + prueba S-04 | Consultas constantes con parámetros ligados | `rol-c-e3-bandit-antes/despues.txt` |
+| R-22 | Esquemas Pydantic (E2) | Votos que suman más del 100 %, reglamento y pregunta sin tamaño máximo (DoS hacia embeddings y LLM), `nombre_archivo` con `../` y bytes nulos, nombres y decisiones con `<script>` (XSS almacenado) | [IA] pruebas S-13, S-15…S-19 | Validadores de borde y tipo `TextoPlano` | S-13…S-19 |
+| R-23 | `POST /ops/llm/caos` en `app.py` (E2, pruebas de caos NFR-06) | Endpoint oculto pero sin control: cualquiera podía forzar el modo degradado | [IA] revisión de `app.py` durante el modelado de amenazas | Token opcional `ASAMBLEA_OPS_TOKEN` comparado con `hmac.compare_digest` | S-31 |
+| R-24 | `extraer_reglas.py` y `gemini.py` (E2) | SHA-1 sin `usedforsecurity=False` (B324); `urlopen` sin restringir el esquema (B310) | [IA] bandit | `usedforsecurity=False`; validación contra `URL_BASE` antes de `urlopen` | `rol-c-e3-bandit-*.txt` |
+| R-25 | `pyproject.toml` (E1/E2) | 7 dependencias de ejecución sin cota superior; bandit y pip-audit no estaban declarados | [IA] pruebas S-29 y S-30 | Cotas `<N`, herramientas en `[dev]`, `uv.lock` regenerado sin subir versiones | S-28…S-30 |
+| R-26 | Remediación de E3 (`autorizacion.py`) | Se usó la constante `HTTP_422_UNPROCESSABLE_ENTITY`, que Starlette marca como obsoleta; y una cabecera obligatoria habría roto las pruebas de contrato de otros roles | [IA] advertencia de pytest y ejecución de la suite completa | Código 422 literal; cabecera opcional con la limitación documentada (P-13) | `rol-c-e3-security-despues.txt` |
+
+**Pruebas no engañosas:** las 22 pruebas que fallaron sobre el código de E2 pasan solo con las remediaciones. Ninguna prueba existente se modificó.
+
+**Pendiente de revisión humana (E3):**
+
+- [ ] **P-13 · Control de IDOR por cabecera:** se acepta para el prototipo que `X-Copropiedad-Id` sea opcional y declarada por el cliente (riesgo residual en la sección 4.5), o se vuelve obligatoria y se ajustan las pruebas de los otros roles.
+- [ ] **P-14 · Topes de tamaño:** 1 000 000 caracteres para el reglamento y 2 000 para la pregunta. Hay que confirmar que cubren los reglamentos reales más largos.
+- [ ] **P-15 · Revisión del diff completo** de `rol-c/seguridad-e3` antes del PR a `entregable-3` (quien escribe no aprueba).
