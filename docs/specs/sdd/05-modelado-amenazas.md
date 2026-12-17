@@ -56,9 +56,15 @@ La severidad combina impacto y probabilidad para este prototipo: **Alta** si com
 
 - **Cómo aplica aquí:** ningún router comprobaba a qué copropiedad pertenece el recurso. Con solo cambiar el UUID, un cliente podía listar las reglas de otra copropiedad (`GET /copropiedades/{id}/reglas`), reemplazar su reglamento, **confirmar sus reglas** (que luego alimentan el motor), crear asambleas a su nombre y leer sus informes de auditoría (`GET /auditorias/{id}`).
 - **Severidad:** **Alta.** Hay fuga de datos de terceros y manipulación del veredicto.
-- **Control (E3, primer nivel):** `adapters/api/autorizacion.py`. La cabecera `X-Copropiedad-Id` declara la copropiedad del solicitante. Cada router compara esa copropiedad con la dueña del recurso (la regla, mediante `ConocimientoBridge.copropiedad_de_regla`; la asamblea o el informe, mediante el resolvedor del composition root) y responde **403** sin revelar contenido. Una cabecera que no es UUID da 422.
-- **Limitación aceptada:** la cabecera **no es una credencial**. Si no llega, se mantiene el comportamiento de E2 para no romper a los clientes ni las 117 pruebas existentes. Para producción debe reemplazarse por un token firmado (OIDC/JWT) que traiga la copropiedad como *claim* y volverse obligatoria.
-- **Pruebas:** S-05 a S-11 (`test_v2_idor.py`).
+- **Control (E3):** `adapters/api/autorizacion.py`. La cabecera `X-Copropiedad-Id` es **obligatoria** en toda operación sobre recursos de una copropiedad: 401 si falta y 422 si no es UUID. Cada router compara esa copropiedad con la dueña del recurso y responde **403** sin revelar contenido. Las dueñas se resuelven así:
+  - regla: `ConocimientoBridge.copropiedad_de_regla`, con el mismo respaldo que usa la confirmación;
+  - asamblea o informe: el puerto `CopropiedadDeAsamblea`, cableado como los demás casos de uso;
+  - consulta RAG: el `copropiedad_id` del cuerpo.
+
+  Si no se puede determinar la dueña, el control **falla cerrado** (404).
+- **Cómo se llegó aquí:** la primera versión (ronda 1) dejaba la cabecera opcional y se abría cuando no encontraba a la dueña. Sus pruebas pasaban porque solo cubrían al cliente que envía la cabecera. Una auditoría independiente del diff encontró esos huecos (A-1, A-2, A-3 y A-6) y la ronda 2 los cerró, con 10 casos nuevos que fallaban con el código de la ronda 1.
+- **Limitación aceptada:** la cabecera **no es una credencial**; la declara el cliente. Detiene la enumeración y el acceso accidental entre copropiedades, pero no a quien conozca el UUID de otra copropiedad. Para producción debe venir como *claim* de un token firmado (OIDC/JWT).
+- **Pruebas:** S-05 a S-11 (`test_v2_idor.py`) y S-32 a S-35 (`test_v9_auditoria_independiente.py`).
 
 ### V3 · Manipulación de parámetros y abuso de recursos — STRIDE: *Tampering*, *Denial of Service* · OWASP A04:2021
 
@@ -73,8 +79,8 @@ La severidad combina impacto y probabilidad para este prototipo: **Alta** si com
   - *XSS almacenado:* el nombre de la copropiedad, de los propietarios y el texto de las decisiones se guardan y se devuelven en informes. La API es JSON, pero cualquier interfaz que pinte el informe ejecutaría `<script>` o `onerror=`.
   - *Inyección de prompt:* el reglamento lo sube un tercero y puede traer «ignora las instrucciones anteriores…». En E2 la IA verificaba las citas contra el texto **original**, y la frase inyectada servía de respaldo (R-02).
 - **Severidad:** Alta para la inyección de prompt, que afecta el concepto jurídico. Media para el XSS, que depende de la interfaz.
-- **Control:** el tipo `TextoPlano` rechaza marcado HTML, URIs `javascript:`/`data:text/html`, manejadores `on*=` y caracteres de control. El texto del reglamento **no** se filtra (es texto legal), sino que pasa por `contenido_no_confiable.sanear`, y las citas se verifican contra el texto saneado (control de E2, formalizado aquí).
-- **Pruebas:** S-18 a S-22 (`test_v4_payloads_texto_libre.py`).
+- **Control:** el tipo `TextoPlano` rechaza marcado HTML, URIs `javascript:`/`data:text/html`, manejadores `on*=` y caracteres de control. En la ronda 1 solo cubría nombres y decisiones. La auditoría independiente (A-5) encontró otros campos de texto libre que se guardan y se devuelven sin filtro. Desde la ronda 2 lo aplican **todos**: nombre y dirección de notificación del propietario, referencias, identificador de unidad, texto del reglamento (rechazado antes de extraer reglas y citas), orden del día, contenido del acta, decisión, revisor y pregunta RF-09. Además, el reglamento pasa por `contenido_no_confiable.sanear`, y las citas se verifican contra el texto saneado (control de E2, formalizado aquí).
+- **Pruebas:** S-18 a S-22 (`test_v4_payloads_texto_libre.py`) y S-38 a S-41.
 
 ### V5 · Path traversal / lectura fuera del corpus — STRIDE: *Information Disclosure* · OWASP A01:2021
 
@@ -101,28 +107,29 @@ La severidad combina impacto y probabilidad para este prototipo: **Alta** si com
 
 - **Cómo aplica aquí:** `POST /ops/llm/caos`, generado por IA para las pruebas de caos de NFR-06, deja el LLM «caído» a voluntad. Está oculto del OpenAPI (`include_in_schema=False`), pero cualquiera que conozca la ruta degrada el servicio.
 - **Severidad:** Media.
-- **Control:** si `ASAMBLEA_OPS_TOKEN` está definido (despliegue compartido), se exige `X-Ops-Token` y se compara con `hmac.compare_digest`. Sin la variable, el endpoint sigue disponible para k6 y para las pruebas locales.
-- **Pruebas:** S-31 (`test_v8_endpoint_operativo.py`).
+- **Control:** el endpoint está **cerrado por defecto**. Exige `X-Ops-Token` igual a `ASAMBLEA_OPS_TOKEN`, comparado como bytes con `hmac.compare_digest`. Sin token configurado solo se abre con el flag explícito `ASAMBLEA_OPS_ABIERTO=1`, que es para desarrollo y pruebas. La ronda 1 lo dejaba abierto cuando faltaba la variable, y un token con tildes producía un 500 (`TypeError`); ambos los encontró la auditoría independiente (A-4).
+- **Pruebas:** S-31, S-36 y S-37.
 
 ## 3. Resumen
 
 | Vector | STRIDE | OWASP | Severidad | Estado E3 | Pruebas |
 |---|---|---|---|---|---|
 | V1 Inyección SQL | T | A03 | Media | Remediado (SQL constante) | 10 casos |
-| V2 IDOR entre copropiedades | I, E | A01 | **Alta** | Remediado, primer nivel (cabecera) | 7 |
+| V2 IDOR entre copropiedades | I, E | A01 | **Alta** | Remediado: cabecera obligatoria, falla cerrado | 17 |
 | V3 Parámetros / DoS | T, D | A04 | Media | Remediado | 10 |
-| V4 XSS e inyección de prompt | T, S | A03, LLM01 | Alta / Media | Remediado (XSS) + formalizado (R-02) | 11 |
+| V4 XSS e inyección de prompt | T, S | A03, LLM01 | Alta / Media | Remediado en todos los campos de texto + formalizado (R-02) | 16 |
 | V5 Path traversal | I | A01 | Alta | Formalizado (R-08) + `nombre_archivo` | 4 (+3 en V3) |
 | V6 Secretos | I | A02, A05 | Alta | Sin hallazgos; verificado | 4 |
 | V7 Dependencias | T | A06 | Media | Remediado (cotas + herramientas) | 3 |
-| V8 Endpoint operativo | D, E | A01, A05 | Media | Remediado (token opcional) | 1 |
+| V8 Endpoint operativo | D, E | A01, A05 | Media | Remediado: cerrado por defecto | 3 |
 
 Resultados antes y después: `docs/specs/evidencia/rol-c-e3-seguridad-antes-despues.md`.
 
 ## 4. Supuestos y limitaciones
 
-1. **No hay autenticación de usuarios.** El control de V2 es una barrera contra el acceso accidental o por enumeración, no contra un atacante que conozca el UUID de la otra copropiedad y lo ponga en la cabecera. Es la deuda de seguridad principal del prototipo.
-2. Las pruebas de V1 contra PostgreSQL real quedan en el job `postgres` del CI (Rol D). Localmente se usa un cursor espía.
-3. `TextoPlano` es una lista de bloqueo y no reemplaza el escape de salida en la interfaz que pinte los informes.
-4. La detección de inyección de prompt es heurística (expresiones regulares). Una instrucción redactada de otra forma puede pasar el saneador, pero no la verificación de citas contra el texto saneado.
-5. `cors_origins="*"` existe en la configuración, pero hoy no se monta `CORSMiddleware`. Si el Rol D lo agrega, debe restringirse.
+1. **No hay autenticación de usuarios.** El control de V2 (cabecera obligatoria) es una barrera contra el acceso accidental o por enumeración, no contra un atacante que conozca el UUID de la otra copropiedad y lo ponga en la cabecera. Es la deuda de seguridad principal del prototipo.
+2. Se responde 403 cuando el recurso es de otra copropiedad y 404 cuando no existe. Esa diferencia deja saber que un UUID existe. Como son UUID aleatorios, se aceptó para el prototipo.
+3. Las pruebas de V1 contra PostgreSQL real quedan en el job `postgres` del CI (Rol D). Localmente se usa un cursor espía.
+4. `TextoPlano` es una lista de bloqueo y no reemplaza el escape de salida en la interfaz que pinte los informes.
+5. La detección de inyección de prompt es heurística (expresiones regulares). Una instrucción redactada de otra forma puede pasar el saneador, pero no la verificación de citas contra el texto saneado.
+6. `cors_origins="*"` existe en la configuración, pero hoy no se monta `CORSMiddleware`. Si el Rol D lo agrega, debe restringirse.

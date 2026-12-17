@@ -232,6 +232,13 @@ class ConocimientoBridge:
         """V2/IDOR: copropiedad dueña de la regla, o None si no se conoce."""
         regla_id = self.identities.resolver_regla(regla_uuid)
         if regla_id is None:
+            # Mismo respaldo que BridgeConfirmarRegla: buscar entre las reglas conocidas.
+            for candidata in self.confirmar._buscar_todas():
+                if _uuid_de(f"regla:{candidata.id}") == regla_uuid:
+                    regla_id = candidata.id
+                    self.identities.registrar_regla(regla_id)
+                    break
+        if regla_id is None:
             return None
         regla = self.ctx.reglas.obtener(regla_id)
         return regla.copropiedad_id if regla else None

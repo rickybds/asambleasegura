@@ -21,8 +21,9 @@ PAYLOADS_SQL = [
 @pytest.mark.parametrize("payload", PAYLOADS_SQL)
 def test_sqli_en_parametro_de_ruta_uuid_se_rechaza_con_422(client: TestClient, payload: str) -> None:
     """V1: el identificador de ruta se valida como UUID antes de llegar a la capa de datos."""
+    cabecera = {"X-Copropiedad-Id": "00000000-0000-0000-0000-000000000001"}
     for ruta in (f"/copropiedades/{payload}/reglas", f"/auditorias/{payload}"):
-        r = client.get(ruta)
+        r = client.get(ruta, headers=cabecera)
         assert r.status_code == 422, (ruta, r.status_code)
 
 

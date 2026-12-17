@@ -56,6 +56,9 @@ def test_logs_de_peticion_no_incluyen_cabeceras_ni_claves(client: TestClient, ca
 
 def test_errores_no_exponen_trazas_internas(client: TestClient) -> None:
     """V6: un recurso inexistente devuelve un error neutro, sin rutas de archivos ni trazas."""
-    r = client.get("/auditorias/00000000-0000-0000-0000-000000000000")
+    r = client.get(
+        "/auditorias/00000000-0000-0000-0000-000000000000",
+        headers={"X-Copropiedad-Id": "00000000-0000-0000-0000-000000000001"},
+    )
     assert r.status_code == 404
     assert "Traceback" not in r.text and "site-packages" not in r.text

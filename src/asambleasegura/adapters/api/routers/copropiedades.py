@@ -12,7 +12,7 @@ from ....application.ports import (
     RegistrarCopropiedad,
 )
 from .. import mappers
-from ..autorizacion import copropiedad_solicitante, exigir_misma_copropiedad
+from ..autorizacion import copropiedad_requerida, exigir_misma_copropiedad
 from ..dependencies import (
     get_cargar_reglamento,
     get_listar_reglas,
@@ -64,7 +64,7 @@ def cargar_reglamento(
     copropiedad_id: UUID,
     body: ReglamentoIn,
     caso_uso: CargarReglamento = Depends(get_cargar_reglamento),
-    solicitante: UUID | None = Depends(copropiedad_solicitante),
+    solicitante: UUID = Depends(copropiedad_requerida),
 ) -> ReglamentoOut:
     """RF-02. 202: la extracción de reglas (RAG) es asíncrona. 403 si es de otra copropiedad."""
     exigir_misma_copropiedad(solicitante, copropiedad_id)
@@ -81,7 +81,7 @@ def cargar_reglamento(
 def listar_reglas(
     copropiedad_id: UUID,
     caso_uso: ListarReglas = Depends(get_listar_reglas),
-    solicitante: UUID | None = Depends(copropiedad_solicitante),
+    solicitante: UUID = Depends(copropiedad_requerida),
 ) -> list[ReglaOut]:
     """RF-02. 403 si la copropiedad no es la del solicitante."""
     exigir_misma_copropiedad(solicitante, copropiedad_id)

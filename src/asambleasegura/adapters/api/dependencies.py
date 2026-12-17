@@ -78,14 +78,15 @@ def get_responder_consulta() -> ResponderConsulta:
     return bridge.consultar
 
 
-def get_resolver_copropiedad_de_asamblea():
-    """V2/IDOR: devuelve la copropiedad dueña de una asamblea (None si no existe)."""
+def get_copropiedad_de_asamblea():
+    """V2/IDOR: puerto ``CopropiedadDeAsamblea`` cableado como los demás casos de uso.
 
-    def resolver(asamblea_id: UUID) -> UUID | None:
-        asamblea = _STORE.asambleas.get(asamblea_id)
-        return asamblea.creada.copropiedad_id if asamblea else None
-
-    return resolver
+    Devuelve un callable ``asamblea_id -> copropiedad_id | None``; ``None`` hace
+    que el control falle cerrado (404).
+    """
+    if get_settings().use_fake_use_cases:
+        return _USE_CASES["copropiedad_de_asamblea"].ejecutar
+    raise NotImplementedError("Caso de uso real no cableado.")
 
 
 def get_resolver_copropiedad_de_regla():

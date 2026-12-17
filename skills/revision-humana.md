@@ -97,10 +97,20 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 | R-25 | `pyproject.toml` (E1/E2) | 7 dependencias de ejecución sin cota superior; bandit y pip-audit no estaban declarados | [IA] pruebas S-29 y S-30 | Cotas `<N`, herramientas en `[dev]`, `uv.lock` regenerado sin subir versiones | S-28…S-30 |
 | R-26 | Remediación de E3 (`autorizacion.py`) | Se usó la constante `HTTP_422_UNPROCESSABLE_ENTITY`, que Starlette marca como obsoleta; y una cabecera obligatoria habría roto las pruebas de contrato de otros roles | [IA] advertencia de pytest y ejecución de la suite completa | Código 422 literal; cabecera opcional con la limitación documentada (P-13) | `rol-c-e3-security-despues.txt` |
 
-**Pruebas no engañosas:** las 22 pruebas que fallaron sobre el código de E2 pasan solo con las remediaciones. Ninguna prueba existente se modificó.
+| R-27 | Control de IDOR de la ronda 1 (`autorizacion.py`, E3) | **Control que solo protege al cliente que se porta bien:** la cabecera era opcional, así que sin ella se seguían leyendo y modificando los datos de otra copropiedad. Las 50 pruebas de la ronda 1 pasaban porque todas enviaban la cabecera (prueba engañosa por omisión, en el propio código de seguridad) | **Auditoría independiente del diff** (hallazgo A-1) | Cabecera obligatoria (`copropiedad_requerida`, 401) en los 7 endpoints | S-32 (7 casos) |
+| R-28 | `dependencies.get_resolver_copropiedad_de_asamblea` (E3) | Cuando no encontraba la asamblea dueña, devolvía `None` y el router **dejaba pasar** la petición; además leía el `_STORE` directamente, no el puerto de los casos de uso | Auditoría independiente (A-2) | Puerto `CopropiedadDeAsamblea` cableado como los demás; `None` → 404 (falla cerrado) | S-34 |
+| R-29 | `ConocimientoBridge.copropiedad_de_regla` (E3) | No usaba el respaldo `_buscar_todas` de la confirmación: si el mapa de identidades no tenía la regla, el control se saltaba y la confirmación sí la encontraba | Auditoría independiente (A-3) | Mismo respaldo que `BridgeConfirmarRegla`; si no resuelve, 404 | S-33 |
+| R-30 | `/ops/llm/caos` (E3, ronda 1) | Abierto si faltaba `ASAMBLEA_OPS_TOKEN`; un token con tildes producía **500** (`TypeError` de `hmac.compare_digest` con `str` no ASCII) | Auditoría independiente (A-4) | Cerrado por defecto (solo `ASAMBLEA_OPS_ABIERTO=1` lo abre en desarrollo); comparación como bytes | S-36, S-37 |
+| R-31 | `TextoPlano` (E3, ronda 1) | Cubría solo nombre, identificador y decisión; reglamento, orden del día, acta, dirección de notificación, referencias, revisor y pregunta seguían aceptando `<script>` | Auditoría independiente (A-5) | `TextoPlano` en todos los textos libres que se guardan o devuelven; el reglamento se rechaza antes de extraer reglas | S-38…S-41 |
+| R-32 | `POST /consultas` (E2/E3) | No comparaba la copropiedad del solicitante con `copropiedad_id` del cuerpo: A consultaba por RAG el reglamento de B | Auditoría independiente (A-6) | Si el cuerpo trae copropiedad, se exige la cabecera y debe coincidir | S-35, S-32 |
+
+**Pruebas no engañosas:**
+- Ronda 1: los 22 casos que fallaron sobre el código de E2 pasan solo con las remediaciones.
+- Ronda 2: los 17 casos de la auditoría fallaron sobre el código de la ronda 1 (`rol-c-e3-ronda2-antes.txt`) y pasan después (`rol-c-e3-ronda2-despues.txt`).
+- Para que la cabecera fuera obligatoria se ajustaron 3 archivos de pruebas de otros roles: ahora envían la cabecera o declaran la dueña del recurso. No se debilitó ninguna aserción.
 
 **Pendiente de revisión humana (E3):**
 
-- [ ] **P-13 · Control de IDOR por cabecera:** se acepta para el prototipo que `X-Copropiedad-Id` sea opcional y declarada por el cliente (riesgo residual en la sección 4.5), o se vuelve obligatoria y se ajustan las pruebas de los otros roles.
+- [x] **P-13 · Control de IDOR por cabecera.** **Decisión [HUMANO]** (Ricardo, 2026-12-17, tras revisar la auditoría independiente): la cabecera `X-Copropiedad-Id` pasa a ser **obligatoria** y el control falla cerrado; se ajustan las pruebas de los otros roles. Queda como riesgo residual que la cabecera no es una credencial (sección 4.5).
 - [ ] **P-14 · Topes de tamaño:** 1 000 000 caracteres para el reglamento y 2 000 para la pregunta. Hay que confirmar que cubren los reglamentos reales más largos.
-- [ ] **P-15 · Revisión del diff completo** de `rol-c/seguridad-e3` antes del PR a `entregable-3` (quien escribe no aprueba).
+- [ ] **P-15 · Revisión del diff completo** de `rol-c/seguridad-e3` antes del PR a `entregable-3` (quien escribe no aprueba). La auditoría independiente de la ronda 1 la pidió Ricardo, y sus 6 hallazgos (R-27 a R-32) quedaron corregidos. Falta la revisión del diff final.

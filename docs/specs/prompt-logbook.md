@@ -2,7 +2,7 @@
 
 Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el dominio y las especificaciones. Cada entrada dice qué técnica usé, el prompt inicial, la respuesta, qué falló y cómo lo refiné.
 
-**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-24 (Entrega 3, seguridad):** Ricardo Santamaría.
+**Autor de las entradas E-01 a E-05:** Sebastián Morales. **E-06 a E-11:** Laura Cetina. **E-12 a E-17:** Ricardo Santamaría. **E-18 a E-20:** Juan David Gonzalez Munoz. **E-21 a E-25 (Entrega 3, seguridad):** Ricardo Santamaría.
 
 ## 1. Herramientas y configuración
 
@@ -14,7 +14,7 @@ Aquí dejo lo que realmente pasó cuando usamos IA para definir el problema, el 
 | Skill 2 | `skills/rtm-auditoria/`: audita la consistencia de la matriz de trazabilidad y la regenera |
 | IA (Ricardo, Entrega 2) | **Claude Code** (Anthropic). Puede leer y escribir archivos del repositorio, ejecutar pruebas y scripts y consultar la web. Entradas E-12 a E-17 |
 | IA (Juan David, Entrega 2) | **Cursor (Grok).** Entradas E-18 a E-20 |
-| IA (Ricardo, Entrega 3) | **Claude Code** (Anthropic), con ejecución local de pytest, bandit, pip-audit y gitleaks. Entradas E-21 a E-24 |
+| IA (Ricardo, Entrega 3) | **Claude Code** (Anthropic), con ejecución local de pytest, bandit, pip-audit y gitleaks. Entradas E-21 a E-25 |
 
 Las skills funcionan así: cada una tiene un `SKILL.md` con las instrucciones y un script en Python que hace la comprobación. Lo importante es que la verificación no dependa del criterio del modelo. `audit_rtm.py --check` termina con código 1 si encuentra inconsistencias.
 
@@ -45,6 +45,7 @@ Resumen de técnicas por entrada:
 | E-22 | Generación adversarial de pruebas (test-first, «deben fallar antes») | Ricardo Santamaría |
 | E-23 | Tool Use (bandit, pip-audit, gitleaks) + remediación guiada por hallazgos | Ricardo Santamaría |
 | E-24 | Constraint-Based Prompting (remediación mínima sin romper contratos) | Ricardo Santamaría |
+| E-25 | Revisión adversarial independiente + test-first sobre los hallazgos | Ricardo Santamaría |
 
 ### E-01 · Elegir el problema
 - **Técnica:** *Tool Use / Grounding* + *Role Prompting con restricciones* — búsqueda web filtrada por la rúbrica (problema colombiano, sin solución pública equivalente), pidiendo que descarte las ideas que ya tienen competidores.
@@ -234,6 +235,14 @@ Resumen de técnicas por entrada:
 - **Respuesta:** 50/50 pruebas de seguridad; suite completa con 167 pruebas que pasan y 7 omitidas; cobertura del 80 % al 83 %.
 - **Qué falló:** se usó la constante `HTTP_422_UNPROCESSABLE_ENTITY`, que Starlette ya marca como obsoleta; la autorización obligatoria por cabecera habría roto las pruebas de contrato existentes.
 - **Cómo lo refiné:** se usó el código 422 literal; la cabecera quedó opcional, con la limitación documentada en V2 (riesgo residual).
+
+### E-25 · Auditoría independiente del diff y ronda 2 de correcciones (Entrega 3)
+- **Herramienta:** Claude Code. La auditoría la hizo una instancia distinta de la que escribió los controles, sin recibir sus conclusiones.
+- **Técnica:** revisión adversarial independiente (*red team* del propio diff) + *test-first*: cada hallazgo se convierte primero en una prueba que falla con el código auditado.
+- **Prompt (síntesis técnica):** auditar el diff de la ronda 1 buscando controles que se puedan saltar (omitir la cabecera, recursos cuyo dueño no se resuelve, configuración ausente, entradas no ASCII, campos no cubiertos, endpoints sin control); luego volver obligatoria la cabecera, hacer que el control falle cerrado, cerrar `/ops` por defecto, aplicar `TextoPlano` a todos los textos libres y controlar `POST /consultas`.
+- **Respuesta:** 6 hallazgos (A-1 a A-6). 17 casos nuevos fallaron con el código de la ronda 1 y pasan después. Suite: 184 pruebas pasan y 7 se omiten; cobertura del 83 %; bandit 0; pip-audit 0.
+- **Qué falló:** los controles de la ronda 1 pasaban sus 50 pruebas porque todas enviaban la cabecera; la propia IA escribió las pruebas a la medida de su control (prueba engañosa por omisión).
+- **Cómo lo refiné:** se separó quién escribe de quién audita; las pruebas de la ronda 2 cubren al cliente que **no** coopera. Para la cabecera obligatoria se ajustaron 3 archivos de pruebas de otros roles (solo envían la cabecera o declaran la dueña) y los scripts k6 `nfr02` y `nfr06`.
 
 ## 3. Correcciones de alucinaciones, ambigüedades y regresiones
 

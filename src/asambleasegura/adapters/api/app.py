@@ -60,12 +60,17 @@ def crear_app() -> FastAPI:
     ) -> dict[str, bool]:
         """Activa degradación NFR-06 en el LLM de conocimiento (y el fake del motor).
 
-        V8: si ``ASAMBLEA_OPS_TOKEN`` está definido (despliegues compartidos), exige
-        la cabecera ``X-Ops-Token`` con ese valor; comparación en tiempo constante.
+        V8: cerrado por defecto. Exige ``X-Ops-Token`` igual a ``ASAMBLEA_OPS_TOKEN``
+        (comparación en tiempo constante, como bytes). Sin token configurado solo se
+        abre con el flag explícito de desarrollo/pruebas ``ASAMBLEA_OPS_ABIERTO=1``.
         """
         esperado = os.getenv("ASAMBLEA_OPS_TOKEN", "")
-        if esperado and not hmac.compare_digest(x_ops_token or "", esperado):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Token de operación inválido.")
+        if esperado:
+            recibido = (x_ops_token or "").encode("utf-8", "surrogateescape")
+            if not hmac.compare_digest(recibido, esperado.encode("utf-8")):
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "Token de operación inválido.")
+        elif os.getenv("ASAMBLEA_OPS_ABIERTO") != "1":
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Endpoint operativo deshabilitado.")
         from .conocimiento_bridge import get_conocimiento_bridge
         from .dependencies import get_llm, get_store
 

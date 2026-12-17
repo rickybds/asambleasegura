@@ -27,6 +27,7 @@ def test_coeficientes_manipulados_se_rechazan(client: TestClient, unidades: list
 def test_votos_que_suman_mas_de_100_se_rechazan(client: TestClient) -> None:
     """V3: a favor + en contra + abstención no puede superar el 100 % de los coeficientes."""
     cid = crear_copropiedad(client, "Conjunto C")
+    client.headers["X-Copropiedad-Id"] = cid
     cuerpo = cuerpo_asamblea(cid)
     cuerpo["votaciones"] = [
         {
@@ -43,6 +44,7 @@ def test_votos_que_suman_mas_de_100_se_rechazan(client: TestClient) -> None:
 def test_umbral_mayor_al_70_por_ciento_no_se_confirma_como_regla_valida(client: TestClient) -> None:
     """V3: una regla propia con umbral > 70 % (tope art. 46) no queda confirmada como válida."""
     cid = crear_copropiedad(client, "Conjunto D")
+    client.headers["X-Copropiedad-Id"] = cid
     texto = "Artículo 40. Para aprobar obras voluntarias se exige el 95 % de los coeficientes."
     assert client.post(f"/copropiedades/{cid}/reglamento", json={"contenido": texto}).status_code == 202
     reglas = client.get(f"/copropiedades/{cid}/reglas").json()
@@ -60,6 +62,7 @@ def test_umbral_mayor_al_70_por_ciento_no_se_confirma_como_regla_valida(client: 
 def test_nombre_de_archivo_con_rutas_o_bytes_nulos_se_rechaza(client: TestClient, nombre_archivo: str) -> None:
     """V3/V5: el nombre de archivo del reglamento no puede traer rutas ni bytes de control."""
     cid = crear_copropiedad(client, "Conjunto E")
+    client.headers["X-Copropiedad-Id"] = cid
     r = client.post(
         f"/copropiedades/{cid}/reglamento",
         json={"contenido": "Artículo 1. Texto.", "nombre_archivo": nombre_archivo},
@@ -70,6 +73,7 @@ def test_nombre_de_archivo_con_rutas_o_bytes_nulos_se_rechaza(client: TestClient
 def test_reglamento_gigante_se_rechaza_sin_procesarlo(client: TestClient) -> None:
     """V3: un cuerpo de más de 1 MB de texto (DoS sobre extracción/embeddings) da 422."""
     cid = crear_copropiedad(client, "Conjunto F")
+    client.headers["X-Copropiedad-Id"] = cid
     r = client.post(f"/copropiedades/{cid}/reglamento", json={"contenido": "A" * 1_200_000})
     assert r.status_code == 422
 

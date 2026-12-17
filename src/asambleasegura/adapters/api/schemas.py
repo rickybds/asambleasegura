@@ -79,8 +79,8 @@ class _Modelo(BaseModel):
 # --------------------------------------------------------------------------- #
 class PropietarioIn(_Modelo):
     nombre: TextoPlano = Field(min_length=1, max_length=255)
-    direccion_notificacion: str | None = Field(default=None, max_length=1000)
-    ref: str | None = Field(
+    direccion_notificacion: TextoPlano | None = Field(default=None, max_length=1000)
+    ref: TextoPlano | None = Field(
         default=None,
         max_length=64,
         description="Referencia local del cliente para enlazar unidad ↔ propietario.",
@@ -97,7 +97,7 @@ class UnidadIn(_Modelo):
         description="Coeficiente de copropiedad en porcentaje (0 < x ≤ 100).",
     )
     en_mora: bool = False
-    propietario_ref: str | None = Field(default=None, max_length=64)
+    propietario_ref: TextoPlano | None = Field(default=None, max_length=64)
 
 
 class CopropiedadIn(_Modelo):
@@ -128,7 +128,8 @@ class CopropiedadOut(_Modelo):
 # RF-02 · Reglamento y reglas
 # --------------------------------------------------------------------------- #
 class ReglamentoIn(_Modelo):
-    contenido: str = Field(
+    # V4: el HTML activo se rechaza antes de extraer reglas y citas.
+    contenido: TextoPlano = Field(
         min_length=1,
         max_length=MAX_CONTENIDO_REGLAMENTO,
         description="Texto del reglamento o referencia al objeto almacenado.",
@@ -160,7 +161,7 @@ class ConfirmarReglaIn(_Modelo):
     confirmada: bool = Field(
         description="True confirma la regla; False la rechaza (humano en el circuito)."
     )
-    revisor: str | None = Field(default=None, max_length=255)
+    revisor: TextoPlano | None = Field(default=None, max_length=255)
 
 
 # --------------------------------------------------------------------------- #
@@ -168,7 +169,7 @@ class ConfirmarReglaIn(_Modelo):
 # --------------------------------------------------------------------------- #
 class ConvocatoriaIn(_Modelo):
     fecha_envio: date
-    orden_del_dia: str | None = None
+    orden_del_dia: TextoPlano | None = Field(default=None, max_length=10_000)
     segunda_convocatoria: bool = False
 
 
@@ -206,7 +207,7 @@ class VotacionIn(_Modelo):
 
 class ActaIn(_Modelo):
     fecha_publicacion: date | None = None
-    contenido: str | None = Field(default=None, max_length=MAX_CONTENIDO_REGLAMENTO)
+    contenido: TextoPlano | None = Field(default=None, max_length=MAX_CONTENIDO_REGLAMENTO)
     firmas: dict | None = None
 
 
@@ -270,7 +271,7 @@ class InformeAuditoriaOut(_Modelo):
 # RF-09 · Consulta RAG
 # --------------------------------------------------------------------------- #
 class ConsultaIn(_Modelo):
-    pregunta: str = Field(min_length=1, max_length=MAX_PREGUNTA)
+    pregunta: TextoPlano = Field(min_length=1, max_length=MAX_PREGUNTA)
     copropiedad_id: UUID | None = None
 
 
