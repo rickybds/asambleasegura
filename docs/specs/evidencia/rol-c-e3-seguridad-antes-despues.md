@@ -84,4 +84,6 @@ Los ids S-xx agrupan cada función de prueba; los casos parametrizados suman 67.
 | Cobertura (`pytest --cov=src/asambleasegura`) | 80 % | 83 % | **83 %** |
 | Pruebas de otros roles modificadas | — | 0 | 3 archivos (`test_api_conocimiento.py`, `test_api_integracion.py`, `test_api_contratos.py`): solo envían la cabecera, sobreescriben el resolvedor de dueño o abren `/ops` en la prueba de caos. Ninguna aserción se debilitó |
 
+Al unir la rama con `entregable-3` (motor de dominio, skills E3 y CI), la suite completa queda en **227 pasan / 7 omitidas** y la cobertura en **84 %** (`pytest -m "not postgres and not gemini" --cov=asambleasegura`). bandit 1.8.3 (versión fijada por el equipo) da 0 hallazgos, y las skills `sec-audit` y `edge-case-gen` dan OK.
+
 Los scripts k6 `nfr02_auditoria.js` y `nfr06_chaos_llm.js` envían ahora la cabecera y el token (`-e OPS_TOKEN=…`).

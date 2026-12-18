@@ -75,6 +75,9 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 | RH-05 | BDD pasos compartidos | Step `el hallazgo cita "..."` duplicado entre features | Riesgo de colisión de step defs entre módulos BDD | Lectura de pytest-bdd docs + ejecución | Cada feature file tiene su propio módulo de steps; se evitaron `conftest` globales de steps |
 | RH-06 | `adapters/api/dependencies.py` + `conocimiento_bridge.py` | Composition root aún devolvía fakes en RF-02/RF-09 tras aterrizar el módulo de conocimiento | Desalineación: `USE_FAKE_USE_CASES` dejaba `NotImplementedError` fuera de fakes y el router de referencia no estaba montado | Diff vs `composicion_conocimiento` + checklist de integración | Bridge Protocol↔Contexto; getters RF-02/09 al conocimiento; fakes solo en motor; `ASAMBLEA_DATABASE_URL` separado de `DATABASE_URL` SQLAlchemy |
 
+| RH-S1 | `adapters/fakes/motor.py` → `domain/auditoria/quorum_mayorias.py` | Verificación de mayoría ordinaria con regla propia del reglamento | Con umbral propio de 60 % y 55 % a favor devolvía `aprobada=True`: la rama ordinaria ignoraba `umbral_reglamento` (RF-05) | Ejecutar el motor con casos límite antes de moverlo; el módulo tenía 92 % de cobertura y no lo detectó | Prueba `test_regresion_umbral_reglamento_se_aplica_en_decision_ordinaria`; la comparación usa el valor exacto, no el porcentaje redondeado |
+| RH-S2 | `adapters/fakes/motor.py` → `domain/auditoria/convocatoria_acta.py` | Verificación del acta (art. 47) | Un acta sin firmas, con votos y a tiempo devolvía 0 hallazgos: el parámetro `completa` solo se usaba para marcar "cumple" (RF-06) | Ejecución manual con `completa=False` | Prueba `test_regresion_acta_sin_firmas_genera_hallazgo`; ahora se reporta "acta incompleta" |
+| RH-S3 | `domain/auditoria/` | Código muerto en `auditar_convocatoria` (`or (tipo == "ordinaria" and False): pass`) | Condición que nunca hace nada | Lectura del código | Se eliminó al reescribir el módulo |
 ### Criterios transversales de revisión
 
 1. Todo hallazgo de auditoría lleva `cita` no vacía.
@@ -82,7 +85,23 @@ Registro de errores de IA detectados al cablear Docker, composition root, BDD y 
 3. Si el LLM cae, los endpoints deterministas responden (NFR-06).
 4. Ningún secreto real en git.
 
-## 5. Entrega 3 · Seguridad del código generado (Ricardo Santamaría)
+---
+
+## 5. Entregable 3 — Skills, CI y DevOps (Juan David Gonzalez Munoz)
+
+Registro de defectos / falsos positivos de la IA al generar las skills E3 y al ampliar CI.
+
+| # | Módulo / archivo | Qué generó la IA | Error / invento | Cómo se detectó | Corrección humana |
+|---|---|---|---|---|---|
+| RH-07 | `skills/sec-audit/sec_audit.py` | Primera versión omitía siempre la carpeta `ejemplos/` | Al auditar `ejemplos/violacion` el script devolvía `OK` (exit 0) y no validaba el ejemplo plantado | Ejecución manual del criterio de validación del `SKILL.md` | Omitir `ejemplos/` solo cuando la raíz auditada **no** es el propio ejemplo |
+| RH-08 | `skills/sec-audit/sec_audit.py` | Regla S3 marcaba todo `Path(variable)` y S2 todo f-string SQL | 14 falsos positivos en el repo (pgvector parametrizado, `Path(stem)`, Alembic DDL) → CI rojo sin vulnerabilidad real | Corrida `sec_audit.py .` vs revisión de `repositorios_pgvector.py` | S3 solo `open()` no anclado; S2 solo interpolación entre comillas / concatenación; excluir `alembic/versions` |
+| RH-09 | `skills/edge-case-gen/edge_case_gen.py` | Misma omisión de `ejemplos/` que RH-07 | Ejemplo plantado no fallaba (exit 0) | Criterio del `SKILL.md` | Misma corrección de alcance de `ejemplos/` |
+| RH-10 | `.github/workflows/ci.yml` | Borrador que hacía fallar el job si faltaban graders de Laura | CI del Rol D quedaría roja hasta que Rol B aterrice scripts | Revisión del plan E3 (engancha graders cuando existan) | Paso condicional `if [ -f ... ]` + mensaje; LLM-judge con `\|\| true` si no hay API key |
+| RH-11 | `.github/workflows/ci.yml` + `ruff`/`bandit` | Gate estricto de ruff/bandit en CI | `ruff check` reportó ~282 hallazgos preexistentes; bandit `-ll` marcó B608 estructurales y B324 (sha1 de IDs de regla, no de contraseñas) | Corrida local al integrar deps E3 | Quedan como pasos `continue-on-error: true` (visibles en CI) hasta limpieza coordinada con Roles A/C; cov≥80 y skills siguen bloqueando |
+
+Pendiente de llenar durante el resto del E3 (Sebastián / Laura / Ricardo): cada defecto nuevo de IA se anota aquí con ID RH-11+ o R-19+.
+
+## 6. Entrega 3 · Seguridad del código generado (Ricardo Santamaría)
 
 **Asistente de IA:** Claude Code, sesión del 17 de diciembre de 2026 · **Rama:** `rol-c/seguridad-e3` · **Modelo de amenazas:** `docs/specs/sdd/05-modelado-amenazas.md` · **Antes/después:** `docs/specs/evidencia/rol-c-e3-seguridad-antes-despues.md`
 

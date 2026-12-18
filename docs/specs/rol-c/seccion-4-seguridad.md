@@ -62,7 +62,7 @@ Cada amenaza se clasificó según OWASP Top 10 (2021) y, para la parte generativ
 | bandit (SAST) | 5 hallazgos (1 alto, 4 medios) | 0 |
 | pip-audit (SCA) | 0 vulnerabilidades | 0 vulnerabilidades |
 | gitleaks (secretos) | — | 0 en 26 commits |
-| Suite completa | 117 pasan · cobertura 80 % | 184 pasan · cobertura 83 % |
+| Suite completa | 117 pasan · cobertura 80 % | 184 pasan · cobertura 83 % (unida con `entregable-3` y el motor de dominio: **227 pasan · 84 %**) |
 
 Los 28 casos que ya pasaban con el código de E2 formalizan controles existentes (R-02, R-08, R-15) como pruebas de regresión de seguridad. Para que la cabecera fuera obligatoria se ajustaron 3 archivos de pruebas de otros roles: ahora envían la cabecera o declaran la dueña del recurso. No se debilitó ninguna aserción.
 
